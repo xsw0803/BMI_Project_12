@@ -1,0 +1,46 @@
+{
+  "registered_on": "2026-11-25",
+  "status": "Draft until the group confirms. Freeze (no edits) before the first test-set run; record the commit or file hash in the report.",
+  "primary_method": "M1",
+  "primary_choice_rule": "Dev data only: if the equal-scenario-weight mean ARI of M2 exceeds that of M1 by at least 0.01, M2 becomes the primary method and M1 an ablation. Set primary_method accordingly before the test run.",
+  "scenario_convention": "scenario is 'base' or '<factor>=<level>', factor in g, k, S, sigma_fam, sigma_br, p_loss. The base setting belongs to every one-factor sweep.",
+  "base_levels": {"g": null, "k": 4, "S": 12, "sigma_fam": 0.3, "sigma_br": 0.3, "p_loss": 0.1},
+  "tree_kind": "simulated_true",
+  "analysis_split": "test",
+  "paired_rule": "Paired differences use only trees on which both methods returned exactly k clusters; failure rates are reported separately.",
+  "bootstrap": {"replicates": 2000, "seed": 20261125, "ci": 0.95},
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "Long terminal branches: the advantage of the primary method over B1 (longest edges) and B3 (TreeCluster) grows with branch-rate heterogeneity sigma_br.",
+      "data": "sigma_br sweep: base plus sigma_br=* scenarios",
+      "quantity": "For X in {B1, B3}: mean paired dARI = ARI(primary) - ARI(X) at each sigma_br level; OLS slope of these means on the level; 95% bootstrap CI of the mean at the highest level.",
+      "decision": "supported if for both X the slope is > 0 and the CI at the highest level lies above 0; contradicted if for either X that CI lies below 0; otherwise inconclusive."
+    },
+    {
+      "id": "H2",
+      "statement": "The primary method beats B2 (greedy Ward on sqrt(d)). The methods may differ in search and minimum cluster size as well as topology constraints.",
+      "data": "all scenarios",
+      "quantity": "Equal-scenario-weight mean of per-scenario mean paired dARI (all OAT scenarios supplied in the test manifest must have common successes) = ARI(primary) - ARI(B2); stratified bootstrap over trees within scenarios.",
+      "decision": "supported if the CI lower bound > 0; contradicted if the CI upper bound < 0; otherwise inconclusive."
+    },
+    {
+      "id": "H3",
+      "statement": "Graceful degradation: as families overlap in distance, the primary method's ARI falls to 0.5 at a larger overlap index O than B1, B2 and B3.",
+      "data": "separation sweep: base plus g=* scenarios",
+      "quantity": "O50 per method on cases where all four methods succeed: realized O binned in width-0.05 bins holding >= 5 trees; O at which the binned mean ARI first falls below 0.5, linearly interpolated between bin centres; not_reached if a populated curve never crosses the threshold, null if no bin qualifies.",
+      "decision": "supported if O50(primary) > O50(X) for every X in {B1, B2, B3}; contradicted if O50(primary) < O50(X) for every X; otherwise inconclusive."
+    }
+  ],
+  "expected_weaknesses": [
+    "sigma_fam: a fast-evolving family may be split while two slow families merge; no advantage over the baselines is expected.",
+    "High overlap O: all methods are expected to fail and the differences to shrink.",
+    "Inferred trees that break family monophyly make the truth unreachable for edge-cut methods (reported as truth_convex = no).",
+    "Runtime grows faster than for B1, B2 and B3 (O(k^2 N^3) versus roughly O(N^2) or less)."
+  ],
+  "secondary_reports": [
+    "Truth-optimal rate per scenario for M1, M2 and A1: share of reachable trees whose true partition is an optimum of the method's own objective.",
+    "Error classes of the DP methods: correct / unreachable / objective_mismatch / tie.",
+    "Re-rooting test (benchmark.reroot_test) and runtime scaling (benchmark.runtime_scaling)."
+  ]
+}
