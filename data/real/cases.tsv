@@ -1,0 +1,3 @@
+case_id	base_id	split	scenario	tree_kind	tree_path	truth_path	k
+actin57	actin57	development	real	real_inferred	actin57.nwk	actin57_truth.tsv	4
+serpina36	serpina36	development	real	real_inferred	serpina36.nwk	serpina36_truth.tsv	4
