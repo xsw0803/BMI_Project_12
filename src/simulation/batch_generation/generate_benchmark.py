@@ -38,7 +38,11 @@ def pair_metrics(within, between, prefix):
         raise ValueError("Distance metric needs both within- and between-family pairs")
     within_q90 = quantile(within, 0.9)
     between_q10 = quantile(between, 0.1)
-    overlap_fraction = sum(value <= within_q90 for value in between) / len(between)
+    n_overlapping = 0
+    for value in between:
+        if value <= within_q90:
+            n_overlapping += 1
+    overlap_fraction = n_overlapping / len(between)
     return {
         f"{prefix}_within_q90": round(within_q90, 8),
         f"{prefix}_between_q10": round(between_q10, 8),
@@ -54,7 +58,9 @@ def distance_diagnostics(root, leaves, sequences):
     def visit(node, depth):
         if not node.children:
             return [(node.family, depth)]
-        child_groups = [visit(child, depth + child.length) for child in node.children]
+        child_groups = []
+        for child in node.children:
+            child_groups.append(visit(child, depth + child.length))
         for index, group in enumerate(child_groups):
             for other in child_groups[index + 1:]:
                 for family_a, depth_a in group:
@@ -75,7 +81,11 @@ def distance_diagnostics(root, leaves, sequences):
     for index, first in enumerate(leaves):
         for second in leaves[index + 1:]:
             left, right = sequences[first.label], sequences[second.label]
-            distance = sum(a != b for a, b in zip(left, right)) / len(left)
+            differences = 0
+            for base_a, base_b in zip(left, right):
+                if base_a != base_b:
+                    differences += 1
+            distance = differences / len(left)
             if first.family == second.family:
                 sequence_within.append(distance)
             else:
@@ -103,12 +113,15 @@ def duplication_counts(root):
 
 
 def make_sim_config(settings, k, condition, seed, late_duplication_rate=None):
-    cfg = {key: settings[key] for key in (
+    shared_keys = (
         "species_count", "species_root_age", "late_duplication_rate",
         "loss_rate", "substitution_rate", "sequence_length",
         "require_all_species_families", "max_attempts",
         "max_events_per_attempt", "stem_time",
-    )}
+    )
+    cfg = {}
+    for key in shared_keys:
+        cfg[key] = settings[key]
     cfg.update({
         "k": k,
         "family_age_min": condition["family_age_min"],
@@ -128,16 +141,24 @@ def make_sim_config(settings, k, condition, seed, late_duplication_rate=None):
 
 def validate_settings(settings):
     k_values = settings["k_values"]
-    if not isinstance(k_values, list) or not k_values or any(type(k) is not int or k < 2 for k in k_values):
-        raise ValueError("k_values must be a nonempty list of integers >= 2")
+    k_error = "k_values must be a nonempty list of integers >= 2"
+    if not isinstance(k_values, list) or not k_values:
+        raise ValueError(k_error)
+    expected_keys = set()
+    for k in k_values:
+        if type(k) is not int or k < 2:
+            raise ValueError(k_error)
+        expected_keys.add(str(k))
     if len(set(k_values)) != len(k_values):
         raise ValueError("k_values must be unique")
     minimums = settings["min_duplicated_families_by_k"]
-    if set(minimums) != {str(k) for k in k_values} or any(
-        type(minimums[str(k)]) is not int or not 0 <= minimums[str(k)] <= k
-        for k in k_values
-    ):
-        raise ValueError("min_duplicated_families_by_k must give an integer from 0 to k for each k")
+    minimum_error = "min_duplicated_families_by_k must give an integer from 0 to k for each k"
+    if set(minimums) != expected_keys:
+        raise ValueError(minimum_error)
+    for k in k_values:
+        minimum = minimums[str(k)]
+        if type(minimum) is not int or not 0 <= minimum <= k:
+            raise ValueError(minimum_error)
     if type(settings["replicates_per_cell"]) is not int or settings["replicates_per_cell"] <= 0:
         raise ValueError("replicates_per_cell must be positive")
     if type(settings["seed_base"]) is not int:
@@ -155,8 +176,9 @@ def validate_settings(settings):
     size = settings["size_experiment"]
     if not isinstance(size["k_values"], list) or not size["k_values"]:
         raise ValueError("size_experiment.k_values must be nonempty")
-    if any(type(k) is not int or k < 2 for k in size["k_values"]):
-        raise ValueError("size_experiment.k_values must contain integers >= 2")
+    for k in size["k_values"]:
+        if type(k) is not int or k < 2:
+            raise ValueError("size_experiment.k_values must contain integers >= 2")
     if len(set(size["k_values"])) != len(size["k_values"]):
         raise ValueError("size_experiment.k_values must be unique")
     rates = size["late_duplication_rates"]
@@ -185,14 +207,22 @@ def summary(rows, settings):
     ]
     for k in settings["k_values"]:
         for level in ("easy", "medium", "hard"):
-            cell = [row for row in rows if row["experiment"] == "difficulty" and row["k"] == k and row["condition"] == level]
+            leaves = []
+            overlaps = []
+            margins = []
+            duplications = []
+            duplicated_families = []
+            for row in rows:
+                if row["experiment"] == "difficulty" and row["k"] == k and row["condition"] == level:
+                    leaves.append(row["leaves"])
+                    overlaps.append(row["sequence_overlap_fraction"])
+                    margins.append(row["sequence_margin"])
+                    duplications.append(row["late_duplications"])
+                    duplicated_families.append(row["duplicated_families"])
             lines.append(
-                f"| {k} | {level} | {len(cell)} | "
-                f"{mean(row['leaves'] for row in cell):.1f} | "
-                f"{mean(row['sequence_overlap_fraction'] for row in cell):.3f} | "
-                f"{mean(row['sequence_margin'] for row in cell):.3f} | "
-                f"{mean(row['late_duplications'] for row in cell):.1f} | "
-                f"{mean(row['duplicated_families'] for row in cell):.1f} |"
+                f"| {k} | {level} | {len(leaves)} | "
+                f"{mean(leaves):.1f} | {mean(overlaps):.3f} | {mean(margins):.3f} | "
+                f"{mean(duplications):.1f} | {mean(duplicated_families):.1f} |"
             )
     lines.extend(("", "## Size series", "",
                   "Family split ages and species rates are fixed. The late duplication rate varies.",
@@ -200,10 +230,14 @@ def summary(rows, settings):
                   "| ---: | --- | ---: | ---: | ---: | ---: |"))
     for k in settings["size_experiment"]["k_values"]:
         for level, rate in settings["size_experiment"]["late_duplication_rates"].items():
-            cell = [row for row in rows if row["experiment"] == "size" and row["k"] == k and row["condition"] == level]
-            lines.append(f"| {k} | {level} | {rate} | {len(cell)} | "
-                         f"{mean(row['leaves'] for row in cell):.1f} | "
-                         f"{mean(row['late_duplications'] for row in cell):.1f} |")
+            leaves = []
+            duplications = []
+            for row in rows:
+                if row["experiment"] == "size" and row["k"] == k and row["condition"] == level:
+                    leaves.append(row["leaves"])
+                    duplications.append(row["late_duplications"])
+            lines.append(f"| {k} | {level} | {rate} | {len(leaves)} | "
+                         f"{mean(leaves):.1f} | {mean(duplications):.1f} |")
     lines.extend(("", "Per-tree values and accepted seeds are in `manifest.tsv`.",
                   "`true_gene_tree.nwk` and `labels.tsv` are evaluation truth.", ""))
     return "\n".join(lines)
@@ -215,7 +249,7 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--replicates", type=int, help="Override replicates_per_cell for a pilot run")
     args = parser.parse_args()
-    settings = json.loads(args.config.read_text(encoding="utf-8"))
+    settings = json.loads(args.config.read_bytes())
     if args.replicates is not None:
         settings["replicates_per_cell"] = args.replicates
     validate_settings(settings)
@@ -224,7 +258,7 @@ def main():
         parser.error(f"Output directory already exists: {output}")
     output.mkdir(parents=True)
     config_path = output.joinpath("benchmark_config_used.json")
-    config_path.write_text(json.dumps(settings) + "\n", encoding="utf-8")
+    config_path.write_text(json.dumps(settings) + "\n")
 
     rows = []
 
@@ -291,12 +325,12 @@ def main():
             generate_cell("size", k, level, size, rate, 1000000)
 
     manifest_path = output.joinpath("manifest.tsv")
-    with open(manifest_path, "w", encoding="utf-8", newline="") as handle:
+    with open(manifest_path, "w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(rows[0]), delimiter="\t")
         writer.writeheader()
         writer.writerows(rows)
     summary_path = output.joinpath("benchmark_summary.md")
-    summary_path.write_text(summary(rows, settings), encoding="utf-8")
+    summary_path.write_text(summary(rows, settings))
     print(f"Finished {len(rows)} trees in {output}")
 
 

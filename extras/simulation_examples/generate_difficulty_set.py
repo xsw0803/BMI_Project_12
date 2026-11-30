@@ -2,7 +2,7 @@
 """Generate easy, medium and hard simulations in one output folder.
 
 Run from the project root
-    python src/simulation/examples/generate_difficulty_set.py --out data/simulated/examples
+    python extras/simulation_examples/generate_difficulty_set.py --out data/simulated/examples
 
 Pseudocode
     Read the settings for each difficulty level
@@ -16,7 +16,9 @@ import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+project_dir = Path(__file__).resolve().parents[2]
+simulator_dir = project_dir.joinpath("src", "simulation")
+sys.path.insert(0, str(simulator_dir))
 from random_topology_simulator import check_config, read_ancestor, save_one
 
 
@@ -28,7 +30,9 @@ LEVELS = (
 
 
 def summary_md(records):
-    _, _, first, first_meta = records[0]
+    first_record = records[0]
+    first = first_record[2]
+    first_meta = first_record[3]
     lines = [
         "# Simulation summary",
         "",
@@ -73,7 +77,7 @@ def main():
     inputs = []
     for level, filename in LEVELS:
         path = args.config_dir.joinpath(filename)
-        cfg = json.loads(path.read_text(encoding="utf-8"))
+        cfg = json.loads(path.read_bytes())
         check_config(cfg)
         if cfg["replicates"] != 1:
             parser.error(f"{filename}: replicates must be 1 for this bundle")
@@ -85,7 +89,9 @@ def main():
         "loss_rate", "branch_rate_multipliers", "sequence_length",
         "require_all_species_families",
     )
-    _, baseline, baseline_ancestor = inputs[0]
+    first_input = inputs[0]
+    baseline = first_input[1]
+    baseline_ancestor = first_input[2]
     for level, cfg, ancestor in inputs[1:]:
         for key in shared_keys:
             if cfg[key] != baseline[key]:
@@ -103,7 +109,7 @@ def main():
             portable_cfg.pop("ancestor_fasta")
             portable_cfg["ancestor_sequence"] = ancestor
         config_path = folder.joinpath("config_used.json")
-        config_path.write_text(json.dumps(portable_cfg) + "\n", encoding="utf-8")
+        config_path.write_text(json.dumps(portable_cfg) + "\n")
         records.append((level, folder_name, cfg, meta))
         print(f"{folder_name}: {meta['leaf_count']} leaves, "
               f"{meta['family_count']} families, "

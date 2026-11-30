@@ -3,7 +3,7 @@
 Run from the repository root:
 
 ```bash
-python3 src/simulation/examples/generate_difficulty_set.py --out data/simulated/examples
+python3 extras/simulation_examples/generate_difficulty_set.py --out data/simulated/examples
 ```
 
 The three configurations generate one tree each. They vary family separation and late gene duplication together:

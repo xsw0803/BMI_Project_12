@@ -10,18 +10,25 @@ Pseudocode
 """
 import numpy as np
 
-from src.dataset_io.tree_io import adjacency, gene_distances, genes_below, rooted
+from src.input.gene_tree import adjacency, gene_distances, genes_below, rooted
 
 
 def cluster_costs(tree, groups, objective, d=None):
     """Objective value of each group (q: pairwise sum / size; pd: spanning length)."""
-    groups = [set(g) for g in groups]
+    gene_groups = []
+    for group in groups:
+        gene_groups.append(set(group))
     if objective == "q":
-        d = gene_distances(tree) if d is None else d
-        pos = {name: i for i, name in enumerate(tree.gene_names)}
+        if d is None:
+            d = gene_distances(tree)
+        pos = {}
+        for index, gene in enumerate(tree.gene_names):
+            pos[gene] = index
         costs = []
-        for group in groups:
-            ids = [pos[gene] for gene in group]
+        for group in gene_groups:
+            ids = []
+            for gene in group:
+                ids.append(pos[gene])
             pair_distances = d[np.ix_(ids, ids)]
             # The distance matrix contains each pair twice.
             costs.append(float(pair_distances.sum() / 2 / len(ids)))
@@ -29,7 +36,7 @@ def cluster_costs(tree, groups, objective, d=None):
     if objective == "pd":
         below = genes_below(tree)
         costs = []
-        for group in groups:
+        for group in gene_groups:
             lengths = []
             for node in range(1, len(tree.parent)):
                 genes_on_one_side = len(group & below[node])
@@ -50,18 +57,29 @@ def is_reachable(tree, groups, min_size=1):
     Equivalent condition: the minimal subtrees spanning each group are pairwise
     vertex-disjoint, and every group has at least `min_size` genes.
     """
-    groups = [set(g) for g in groups]
-    if any(len(g) < min_size for g in groups):
-        return False
+    gene_groups = []
+    for group in groups:
+        members = set(group)
+        if len(members) < min_size:
+            return False
+        gene_groups.append(members)
     adj = adjacency(tree)
     used = [False] * len(tree.parent)
-    node_of = {tree.names[v]: v for v in tree.genes}
-    for grp in groups:
-        children, post = rooted(adj, node_of[next(iter(grp))])
+    node_of = {}
+    for node in tree.genes:
+        node_of[tree.names[node]] = node
+    for group in gene_groups:
+        children, post = rooted(adj, node_of[next(iter(group))])
         has = [False] * len(tree.parent)
         for v in post:  # v is on the spanning subtree iff its subtree holds a member
-            has[v] = (tree.is_gene[v] and tree.names[v] in grp) or any(
-                has[c] for c, _, _ in children[v])
+            if tree.is_gene[v] and tree.names[v] in group:
+                has[v] = True
+            else:
+                for branch in children[v]:
+                    child = branch[0]
+                    if has[child]:
+                        has[v] = True
+                        break
             if has[v]:
                 if used[v]:
                     return False

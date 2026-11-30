@@ -15,7 +15,9 @@ class Species:
     def __init__(self, name, incoming_time=0.0, children=None, age=0.0):
         self.name = name
         self.incoming_time = incoming_time
-        self.children = [] if children is None else children
+        if children is None:
+            children = []
+        self.children = children
         self.age = age
 
 
@@ -28,7 +30,9 @@ class Gene:
         self.family = family
         self.species = species
         self.length = length  # incoming edge, substitutions/site
-        self.children = [] if children is None else children
+        if children is None:
+            children = []
+        self.children = children
         self.label = label
 
 
@@ -49,7 +53,9 @@ class Simulator:
         self.next_id += 1
         if self.next_id > self.max_events:
             raise AttemptOverflow("Event count exceeded max_events_per_attempt")
-        duration = 0.0 if parent is None else parent.age - age
+        duration = 0.0
+        if parent is not None:
+            duration = parent.age - age
         if duration < -1e-9:
             raise RuntimeError("Event times are in the wrong order.")
         length = max(0.0, duration) * self.cfg["substitution_rate"] * multiplier
@@ -72,8 +78,11 @@ class Simulator:
 
     def evolve_species(self, parent, species_node, family, branch_name):
         """One lineage from parent.age down an incoming species branch."""
-        birth = self.cfg["late_duplication_rate"] if branch_name is not None else 0.0
-        death = self.cfg["loss_rate"] if branch_name is not None else 0.0
+        birth = 0.0
+        death = 0.0
+        if branch_name is not None:
+            birth = self.cfg["late_duplication_rate"]
+            death = self.cfg["loss_rate"]
         rate = birth + death
         if rate:
             wait = self.rng.expovariate(rate)
@@ -141,11 +150,16 @@ def label_tips(root):
 def newick(root):
     def render(node, is_root):
         if node.children:
-            label = "(" + ",".join(render(child, False) for child in node.children) + ")"
+            branches = []
+            for child in node.children:
+                branches.append(render(child, False))
+            label = "(" + ",".join(branches) + ")"
         else:
             assert node.label is not None
             label = node.label
-        return label if is_root else f"{label}:{node.length:.12g}"
+        if is_root:
+            return label
+        return f"{label}:{node.length:.12g}"
     return render(root, True) + ";\n"
 
 

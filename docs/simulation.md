@@ -4,19 +4,19 @@ This is a portable Python 3.10+ simulator using only the standard library. It sa
 
 | Path | Purpose |
 | --- | --- |
-| `engine_core.py` | Gene-lineage events and JC69 sequence evolution. |
-| `random_topology_simulator.py` | Random topology sampling and per-tree output. |
-| [`examples/`](examples/) | Three example levels that vary family separation and duplication together. |
-| [`batch_generation/`](batch_generation/) | Controlled difficulty and tree-size experiments with measured sequence distances. |
+| [`engine_core.py`](../src/simulation/engine_core.py) | Gene-lineage events and JC69 sequence evolution. |
+| [`random_topology_simulator.py`](../src/simulation/random_topology_simulator.py) | Random topology sampling and per-tree output. |
+| [Simulation examples](../extras/simulation_examples/) | Three example levels that vary family separation and duplication together. |
+| [Batch simulation](simulation-batch.md) | Controlled difficulty and tree-size experiments with measured sequence distances. |
 
 Run either generator from the repository root. Each command writes to a new directory under `data/simulated/`.
 
 ```bash
-python3 src/simulation/examples/generate_difficulty_set.py --out data/simulated/examples
+python3 extras/simulation_examples/generate_difficulty_set.py --out data/simulated/examples
 python3 src/simulation/batch_generation/generate_benchmark.py --out data/simulated/benchmark_01
 ```
 
-The generated `sequences.fasta` files are the sequence data. `true_gene_tree.nwk` and `labels.tsv` record the evaluation truth. See each workflow's README for parameters and output details.
+The generated `sequences.fasta` files are the sequence data. `true_gene_tree.nwk` and `labels.tsv` record the evaluation truth. The workflow links above explain the parameters and outputs.
 
 ## Sequence evolution model
 

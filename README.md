@@ -8,9 +8,9 @@
 
 | 交付 | 输入 | 输出 |
 | --- | --- | --- |
-| 单树聚类 | Newick、`k`，以及可选的目标函数和最小簇大小 | `clusters.tsv`、`cut_edges.tsv` |
+| 单树聚类 | `tree.nwk`、终端输入 `k` | `clusters.tsv`、`cut_edges.tsv` |
 | 模拟数据生成 | 固定的模拟配置、随机种子、重复数 | `data/simulated/<batch>/` 下的样本、`manifest.tsv` 和实际使用的配置 |
-| 方法比较 | 模拟批次或真实数据清单，以及要运行的方法 | `results/<run_id>/results.csv`、`predictions.tsv` |
+| 方法比较 | 模拟批次或真实数据清单，以及要运行的方法 | `results/<run_id>/results.csv` |
 | 报告产物 | 上一步的结果表 | 按条件汇总的指标、真实数据对比表，以及难度–ARI 和规模–运行时间两张图 |
 
 正式的模拟结果沿用现有的 `difficulty` 与 `size` 两组实验。真实数据沿用 Actin 57 和 SERPINA 36。主表展示 `M1,B1,B2,B3,B4`，消融展示 `M1,M2,A1`。同一次运行可以计算七种方法，汇总时对同一个 M1 结果分别作比较。外部建好的推断树可以作为扩展数据，沿用同一个 Benchmark 接口。
@@ -20,30 +20,36 @@
 ```text
 src/
 ├── simulation/                 生成模拟树、序列和参考标签
-│   ├── examples/               生成三组演示样本的脚本和配置
 │   └── batch_generation/       批量生成难度和规模实验的数据
-├── dataset_io/                 读取树、清单和标签，准备比较输入
+├── input/                      读取基因树输入
+│   └── gene_tree.py            单树和 Benchmark 共用的基因树操作
 ├── tree_clustering/            我们的精确树切割 DP
-├── baselines/                  对照聚类算法
-├── evaluation/                 评分和错误归因
 └── benchmark/                  运行方法比较，生成评分与汇总
+    ├── baselines.py            四种对照聚类方法
+    ├── run_benchmark.py        读取样本，逐个运行方法并写评分表
+    └── summarize.py            从评分表计算实验汇总
 data/
 ├── examples/                   可直接运行的四叶小树与清单
 ├── real/                       Actin 和 SERPINA 的真实树与参考标签
 └── simulated/                  模拟器产物
+extras/
+├── real_metadata/              Actin 和 SERPINA 的来源明细
+├── simulation_examples/        生成三组演示样本的脚本和配置
+└── tests/                      测试和测试配置
+docs/                           方法、结果和模拟器说明
 ```
 
 ```mermaid
 flowchart LR
     S[模拟配置] --> G[Simulation]
-    G --> L[Dataset Loader]
+    G --> L[读取 Benchmark 样本]
     R[真实树与参考清单] --> L
     L --> P[校验样本与准备树]
-    P -->|匿名 Newick 和 k| M[方法注册表调用 DP 和 baselines]
-    P -->|参考标签与 ID 映射| E[Evaluation]
+    P -->|匿名树和 k| M[运行 DP 和 baselines]
+    P -->|参考标签| E[对照参考标签评分]
     M -->|预测分组和状态| E
-    E --> O[评分与预测文件]
-    O --> H[汇总和绘图]
+    E --> O[评分表]
+    O --> H[汇总表]
     C[单树 CLI] --> D[同一个 DP 实现]
     M --> D
 ```
@@ -58,42 +64,29 @@ flowchart LR
 | `src/simulation/random_topology_simulator.py` | 抽取物种树和家族拓扑，生成一个样本并写盘 | 单样本配置、种子、输出目录 → `true_gene_tree.nwk`、`sequences.fasta`、`labels.tsv`、`metadata.json` 及模拟辅助文件 |
 | `src/simulation/batch_generation/generate_benchmark.py` | 按 `difficulty` 和 `size` 批量生成样本，记录筛选诊断 | `benchmark_config.json`、可选重复数、输出目录 → 各样本目录、`manifest.tsv`、`benchmark_config_used.json` 和批次摘要 |
 | `src/simulation/batch_generation/benchmark_config.json` | 正式模拟的参数来源，记录 `k`、难度、复制率水平、种子起点和重复数 | 组内选定的实验参数 → 批量生成器配置 |
-| `src/simulation/examples/generate_difficulty_set.py` | 生成 easy、medium、hard 示例，供演示和联调 | `config_random_easy.json`、`config_random_medium.json`、`config_random_topology.json` → 三个样本目录和 `simulation_summary.md` |
+
+演示用的三组样本可以从 [extras/simulation_examples](extras/simulation_examples/) 生成。
 
 ### 数据读取与准备
 
 | 文件 | 职责 | 输入 → 输出 |
 | --- | --- | --- |
-| `src/dataset_io/tree_io.py` | Newick 解析与读取、树的基本校验、路径距离、图表示和重新定根的底层操作 | Newick、`Tree` → `Tree`、距离矩阵或重新定根后的 Newick |
-| `src/dataset_io/case_manifest.py` | 定义统一的 `Case`，读取 `cases.tsv`，通过 `read_truth` 解析两种标签表 | `cases.tsv` → `Case` 列表。标签表与列名 → `{叶 ID: 家族 ID}` |
-| `src/dataset_io/simulated_datasets.py` | 将模拟样本适配成 `Case`，从 `metadata.json` 取 `k`，检查清单值是否一致。为比较、改根和计时共用数据参数 | 样本目录或 `manifest.tsv`，可选外部推断树与 `--split` → 一个或多个 `Case` |
-| `src/dataset_io/prepare_case.py` | 校验树叶、参考标签和 `k`，匿名化叶名，生成用于比较的规范 Newick 文本 | `Case` → `PreparedCase`，含匿名 Newick、匿名参考标签和原始 ID 映射 |
+| `src/input/gene_tree.py` | 读取格式正确的 Newick，计算路径距离和重新定根 | Newick、`Tree` → `Tree`、距离矩阵或重新定根后的 Newick |
 
-`Case` 是两种来源共用的样本记录。它保存树和标签的路径，由评测时读取，同一份记录也可用于改根和计时工具。磁盘上的模拟 `manifest.tsv` 和真实 `cases.tsv` 继续使用当前格式。清单里的相对路径以清单所在目录为基准。
+Benchmark 从 `cases.tsv` 或模拟样本读取树路径、标签路径和 `k`，用字典保存每个样本。清单中的相对路径以清单所在目录为基准。真实样本的标签列是 `gene_id` 和 `family_id`，模拟样本是 `leaf` 和 `family`，模拟样本的 `k` 取自 `metadata.json` 的 `family_count`。两类样本的参考家族数都应等于 `k`。
 
-| `Case` 字段 | 约定 |
-| --- | --- |
-| `case_id` | 在一次比较中唯一，指向一棵具体的树。模拟批次用 `folder` 区分重复，真实数据用清单中的 `case_id` |
-| `base_id` | 指向同一个原始样本。提交成对的真树和推断树时，使用不同的 `case_id` 和同一个 `base_id` |
-| `scenario`、`tree_kind`、`split` | 场景、树类型和划分。模拟批次保留难度或规模，例如 `difficulty/k2/easy`。模拟数据默认 `development`，可用 `--split test` 标记独立测试批次 |
-| `tree_path`、`truth_path`、`k` | Newick 和参考标签路径，以及目标簇数 |
-| `label_columns` | 模拟器用 `leaf/family`，`cases.tsv` 用 `gene_id/family_id`。两类样本都要满足参考家族数等于 `k` |
+`case_id` 指向一棵具体的树。成对的真树和推断树使用不同的 `case_id` 和同一个 `base_id`，共用叶集合、标签和 `k`。Benchmark 先对叶名排序，再以 `base_id` 为种子打乱，给它们分配 `gene_000001` 之类的编号。各方法使用同一棵匿名树，评分时用同一套编号对照参考标签。
 
-先对原始叶名排序，再以 `base_id` 为种子打乱顺序，依次分配 `gene_000001` 之类的中性编号。Benchmark、改根和计时都用匿名树。成对的真树和推断树共用原始叶集合、标签和 `k`。生成开发集和测试集时，使用互不重叠的起始种子。同一起始种子产生的不同条件留在同一个 split。
+模拟批次按场景保留难度或规模，例如 `difficulty/k2/easy`。模拟数据默认标为 `development`，可用 `--split test` 标记独立测试批次。生成开发集和测试集时，使用互不重叠的起始种子。同一起始种子产生的不同条件留在同一个 split。
 
-`prepare_case(case)` 返回 `PreparedCase`，字段为 `case`、`newick`、`reference_labels` 和 `original_id_by_leaf`。后两项用匿名叶 ID 作键。Runner 给方法的输入只取 `PreparedCase.newick` 和 `Case.k`，评价读 `PreparedCase.reference_labels`。逐叶预测导出接入后可用 `original_id_by_leaf` 恢复原始叶名。
-
-### 单树聚类、核心方法与评价
+### 单树聚类与核心方法
 
 | 文件 | 职责 | 输入 → 输出 |
 | --- | --- | --- |
-| `run_cluster.py` | 读取单树、调用 DP、写出分组和切边 | 树路径、`k`、输出目录、`objective`、`min_size` → `clusters.tsv`、`cut_edges.tsv` |
+| `run_cluster.py` | 读取单树、按 M1 聚类并写出分组和切边 | `tree.nwk`、`k` → `clusters.tsv`、`cut_edges.tsv` |
 | `src/tree_clustering/__init__.py` | 提供公共聚类接口 | 包导入 → `solve`、`Partition`、`Tree` 和 Newick 读取接口 |
 | `src/tree_clustering/dp.py` | `q` / `pd` 分支代价、DP 状态转移和回溯 | `Tree`、`k`、`objective`、`min_size` → `Partition(labels, cut_edges, cost, degenerate)`，不可行时返回明确错误 |
 | `src/tree_clustering/diagnostics.py` | 计算各簇代价、划分总成本与切边可达性 | 树、分组、目标函数或最小簇大小 → 代价或可达性判断 |
-| `src/baselines/tree_baselines.py` | 最长枝、Ward、TreeCluster max、UPGMA 的实现 | `predict(newick, k)` → `{叶 ID: cluster_id}`，TreeCluster 无法达到 `k` 时给出 `K_UNATTAINABLE` |
-| `src/benchmark/method_registry.py` | 集中注册方法 ID 和 DP 参数，统一 Benchmark、改根和计时命令的 `--methods` 解析，转换已知失败状态 | 方法 ID、Newick、`k` → 预测分组或方法状态。DP 执行、显示名称和诊断共用同一组参数 |
-| `src/evaluation/metrics.py` | 逐叶匹配、ARI、成对 precision/recall、完全恢复、树距重叠和 DP 错误归因 | 同一套叶 ID 的预测与标签，按需加树和方法参数 → 一组评价字段 |
 
 | 方法 ID | 实现 | 用途 |
 | --- | --- | --- |
@@ -108,52 +101,46 @@ flowchart LR
 
 | 文件 | 职责 | 输入 → 输出 |
 | --- | --- | --- |
-| `src/benchmark/__init__.py` | 包入口 | 允许 `python -m src.benchmark.<模块>` 运行对应命令 |
-| `src/benchmark/run_benchmark.py` | 统一 CLI 和评分文件写出。接收 `--cases`、`--simulated` 或 `--manifest`，调用 Loader 和 Runner | 数据来源、`--methods`、`--out` → 每个样本和方法的评分记录 |
-| `src/benchmark/evaluate_cases.py` | `evaluate_case(case, method_ids)` 读取和校验一个样本，准备同一棵树，再逐个调用方法、计时与评分 | `Case`、方法 ID → 每个方法的评分记录。逐叶预测导出接入后由此提供 |
-| `src/benchmark/summarize.py` | 按 split、场景和树类型汇总。对同一棵树上的结果计算配对 ΔARI | `results.csv` → `summary_by_scenario.tsv`、`paired_delta.tsv`、`dp_diagnostics.tsv` |
-| `src/benchmark/plot_results.py` **（计划新增）** | 从现成结果画两张报告图 | `results.csv`、`summary_by_scenario.tsv` → `difficulty_ari.png`、`size_runtime.png` |
-| `src/benchmark/reroot_test.py` | 给同一棵匿名树指定不同的根，比较预测分组 | 样本清单、方法列表、根数量 → `reroot.tsv`，记录参考运行状态及改变、失败次数 |
-| `src/benchmark/runtime_scaling.py` | 重复运行每种方法，记录耗时中位数 | 样本清单、方法列表、重复次数 → `runtime.tsv` |
+| `src/benchmark/baselines.py` | 最长枝、Ward、TreeCluster max 和 UPGMA 各一个函数 | Newick 树文本和 `k` → 一个从叶 ID 到簇号的字典。无法达到 `k` 时返回 `None`，Benchmark 记录 `K_UNATTAINABLE` |
+| `src/benchmark/run_benchmark.py` | 读取样本、统一叶名，再逐个运行、计时和评分。文件开头的 `METHODS` 字典集中列出方法及 DP 参数 | `--cases`、`--simulated` 或 `--manifest` → 每个样本和方法的评分记录。默认跑全部方法，可用 `--methods M1,B1` 选其中几个 |
+| `src/benchmark/summarize.py` | 按 split、场景、树类型和方法汇总分数、耗时和 DP 诊断。对同一棵树上的结果计算 M1 和其他方法的 ΔARI | CSV 或 TSV 评分表 → `summary_by_scenario.tsv`、`paired_delta.tsv`、`dp_diagnostics.tsv` |
+
+`run_benchmark.py` 按基因 ID 对齐预测分组和参考标签，计算 ARI、成对精确率和召回率、完全恢复、树距重叠，以及 DP 的可达性和成本诊断。
 
 `predict_s` 记录每次方法调用的秒数。公共树准备在计时前，评分在计时后。`results.csv` 每个 `(case_id, method)` 保留一行。树或标签无效时记录 `DATA_ERROR` 并继续，方法输出叶集合或簇数不匹配时分别记录 `LABEL_MISMATCH` 或 `K_MISMATCH`，也保留 `NO_LEGAL_PARTITION`、`K_UNATTAINABLE` 等方法状态。当前 CSV 把异常原因附在 `status` 字段。清单或模拟样本元数据读取失败时，命令会在终端打印原因并停止。
 
-最终报告目录的目标布局如下。当前批量命令写出评分表，`summarize` 写出分场景统计、配对 ΔARI 和 DP 诊断。
+批量运行和汇总生成以下文件。
 
 ```text
 results/<run_id>/
 ├── results.csv
-├── predictions.tsv
-├── summary/
-│   ├── summary_by_scenario.tsv
-│   ├── paired_delta.tsv
-│   ├── dp_diagnostics.tsv
-│   └── biological_comparison.tsv
-└── figures/
-    ├── difficulty_ari.png
-    └── size_runtime.png
+└── summary/
+    ├── summary_by_scenario.tsv
+    ├── paired_delta.tsv
+    └── dp_diagnostics.tsv
 ```
 
 | 文件 | 字段与汇总约定 |
 | --- | --- |
-| `results.csv` | 样本字段 `case_id, base_id, experiment, condition, tree_kind, split, seed, N, k_target`，执行字段 `method, k_observed, status, detail, predict_s`，评分字段 `ari, pair_precision, pair_recall, exact_recovery, n_singletons, overlap_O, truth_convex, truth_reachable, cost_pred, cost_truth, error_class`。缺失指标写 `NA` |
-| `predictions.tsv` | 有效预测每棵树每个方法每片叶一行。列为 `case_id, method, gene_id, cluster_id, reference_family`，`gene_id` 用原始叶 ID |
-| `summary_by_scenario.tsv` | 按 `experiment, condition, tree_kind, split, k_target, method` 分组。记录总样本数、成功数、成功率、平均 ARI、平均成对指标、叶数中位数及耗时中位数。分组准确性用成功记录计算 |
-| `paired_delta.tsv`、`dp_diagnostics.tsv` | 逐树配对计算 M1 相对比较方法的 ΔARI，记录共同成功的样本数。DP 表汇总不可达、目标错配、同分等诊断 |
-| `biological_comparison.tsv`、两张 PNG | 真实数据逐数据集比较。难度图按 `k` 展示各方法在 easy、medium、hard 的 ARI。规模图用实际叶数 `N` 和运行时间 |
+| `results.csv` | 包括样本 ID、场景、树类型、叶数 `N`、目标与预测簇数、方法、状态、指标和 `predict_s`。缺失指标写 `NA` |
+| `summary_by_scenario.tsv` | 按 `split, scenario, tree_kind, method` 分组。记录总数、成功数、成功率、平均 ARI、平均成对指标、平均单基因簇数和叶数中位数。平均分和耗时中位数用成功记录计算 |
+| `paired_delta.tsv` | 找到 M1 和比较方法都成功的样本，逐棵树计算 `M1 ARI − 比较方法 ARI`，再报告平均差值和样本数 |
+| `dp_diagnostics.tsv` | 汇总 DP 成功结果的参考划分可达性，以及不可达、目标错配、同分等诊断 |
+
+报告的真实数据对比表可以直接用真实树的评分表。[真实数据来源明细](extras/real_metadata/) 含物种和基因注释。难度图可用平均 ARI，规模图可用实际叶数 `N` 和 `predict_s`。改根验证随树和 DP 的测试运行。
 
 ### 测试与整合验收
 
 | 文件 | 验证内容 |
 | --- | --- |
-| `tests/test_tree_io.py` | Newick 合法性、分支长度和重新定根后的距离一致性 |
-| `tests/test_dp.py`、`tests/treegen.py` | 随机小树与穷举参考，覆盖 `q`、`pd`、最小簇约束和不可行输入 |
-| `tests/test_baselines.py` | 基线能返回正确数量的簇，并记录 TreeCluster 的不可达情况 |
-| `tests/test_evaluate.py` | 标签按叶 ID 对齐、重命名不影响指标、可达性及错误归因 |
-| `tests/test_pipeline.py` | 用固定小树覆盖两类清单、单树 CLI、错误记录、匿名叶名和按 split 汇总 |
-| `pytest.ini`、`requirements.txt` | 测试发现规则和环境依赖 |
+| `extras/tests/test_gene_tree.py` | 读取 Newick、分支长度和重新定根后的距离一致性 |
+| `extras/tests/test_dp.py`、`treegen.py` | 随机小树与穷举参考，覆盖 `q`、`pd`、最小簇约束和不可行输入 |
+| `extras/tests/test_baselines.py` | 基线能返回正确数量的簇，并记录 TreeCluster 的不可达情况 |
+| `extras/tests/test_evaluate.py` | 标签按叶 ID 对齐、重命名不影响指标、可达性及错误归因 |
+| `extras/tests/test_pipeline.py` | 用固定小树覆盖两类清单、单树 CLI、错误记录、匿名叶名和按 split 汇总 |
+| `extras/tests/pytest.ini` | 测试发现规则 |
 
-交付以三条路径验收。一棵树可输出分组和切边。一批固定配置的模拟树可从生成一路跑到评分、汇总和图。真实数据清单可用同一个 Benchmark 入口生成对比表。维护者按下面的命令先复现已有实现，再依据上面的接口归并代码。
+交付以三条路径验收。一棵树可输出分组和切边。一批固定配置的模拟树可从生成一路跑到评分和汇总。真实数据清单可用同一个 Benchmark 入口生成对比表。
 
 ## 当前运行命令
 
@@ -163,14 +150,16 @@ results/<run_id>/
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m pytest
+python -m pytest extras/tests
 ```
 
-单树聚类默认 `--objective q --min-size 2`。输入使用带有限非负枝长的 Newick 和唯一、无空格的未加引号叶 ID。四叶示例预期分成两组，DP 总代价为 2，M1 的 ARI 为 1。每次使用专门的输出目录。
+单树聚类使用 M1（目标函数为 `q`，每组至少两个基因）。把输入树存为仓库根目录下的 `tree.nwk`。树的枝长应为有限非负数，叶 ID 应唯一、无空格且不带引号。运行 `python run_cluster.py` 后输入 `k` 即可。可以用 `data/examples/demo.nwk` 试跑，输入 `2` 时，两张结果表写入 `results/tree_k2/`。用相同的 `k` 重跑会覆盖对应目录的两张表。
+
+`clusters.tsv` 每行记录一个基因及其分组。 `cut_edges.tsv` 每行记录一条切边的子节点、父节点和枝长。
 
 ```bash
-python run_cluster.py --tree data/examples/demo.nwk --k 2 --out results/demo
-python -m src.benchmark.run_benchmark --cases data/examples/cases.tsv --out results/demo/results.tsv
+python run_cluster.py
+python -m src.benchmark.run_benchmark --cases data/examples/cases.tsv --out results/demo_benchmark.tsv
 ```
 
 正式模拟的生成器和真实数据入口已可运行。生成器需要新的输出目录，试跑时可传 `--replicates 1`。
@@ -180,8 +169,6 @@ python src/simulation/batch_generation/generate_benchmark.py --out data/simulate
 python -m src.benchmark.run_benchmark --manifest data/simulated/benchmark_pilot/manifest.tsv --out results/simulated_batch.csv
 python -m src.benchmark.run_benchmark --cases data/real/cases.tsv --out results/biological.tsv
 python -m src.benchmark.summarize --results results/simulated_batch.csv --out results/summary
-python -m src.benchmark.reroot_test --manifest data/simulated/benchmark_pilot/manifest.tsv --out results/reroot.tsv
-python -m src.benchmark.runtime_scaling --manifest data/simulated/benchmark_pilot/manifest.tsv --out results/runtime.tsv
 ```
 
-`summarize` 生成按 split、场景和树类型分开的统计、配对 ΔARI 和 DP 诊断三个表。单个模拟样本可用 `--simulated <样本目录>`，还可追加 `--tree <inferred.nwk>`。推断树使用模拟 FASTA 自带的原始叶名，Benchmark 会使用与真树一致的匿名映射。更多生成选项见[模拟器参数说明](src/simulation/README.md)。
+`summarize` 生成按 split、场景和树类型分开的统计、配对 ΔARI 和 DP 诊断三个表。单个模拟样本可用 `--simulated <样本目录>`，还可追加 `--tree <inferred.nwk>`。推断树使用模拟 FASTA 自带的原始叶名，Benchmark 会使用与真树一致的匿名映射。更多生成选项见[模拟器参数说明](docs/simulation.md)。

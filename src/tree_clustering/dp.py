@@ -24,7 +24,7 @@ import math
 
 import numpy as np
 
-from src.dataset_io.tree_io import adjacency, genes_below, rooted
+from src.input.gene_tree import adjacency, genes_below, rooted
 
 INF = math.inf
 OBJECTIVES = ("q", "pd")
@@ -96,7 +96,10 @@ def has_positive_distance(tree):
     """True if some pair of genes is at positive path distance."""
     n = len(tree.genes)
     below = genes_below(tree)
-    return any(tree.length[v] > 0 and 0 < len(below[v]) < n for v in range(1, len(tree.parent)))
+    for node in range(1, len(tree.parent)):
+        if tree.length[node] > 0 and 0 < len(below[node]) < n:
+            return True
+    return False
 
 
 def solve(tree, k, objective="q", min_size=2, root=None):
@@ -168,7 +171,9 @@ def solve(tree, k, objective="q", min_size=2, root=None):
     n_comp = 1
     while stack:
         v, j, a, n, comp = stack.pop()
-        for ch, eid, pj, pa, cut in reversed(steps[v]):
+        node_steps = steps[v]
+        for step_index in range(len(node_steps) - 1, -1, -1):
+            ch, eid, pj, pa, cut = node_steps[step_index]
             j2, a2 = int(pj[j, a, n]), int(pa[j, a, n])
             if a2 == 0 and cut[j2, n]:
                 jc = j2 - 1
@@ -188,6 +193,11 @@ def solve(tree, k, objective="q", min_size=2, root=None):
     for v, comp in comp_of.items():
         if comp not in first or tree.names[v] < first[comp]:
             first[comp] = tree.names[v]
-    rank = {comp: i + 1 for i, comp in enumerate(sorted(first, key=first.get))}
-    labels = {tree.names[v]: rank[comp] for v, comp in comp_of.items()}
+    rank = {}
+    components = sorted(first, key=first.get)
+    for cluster_id, comp in enumerate(components, 1):
+        rank[comp] = cluster_id
+    labels = {}
+    for node, comp in comp_of.items():
+        labels[tree.names[node]] = rank[comp]
     return Partition(labels, tuple(sorted(cut_edges)), cost, not has_positive_distance(tree))

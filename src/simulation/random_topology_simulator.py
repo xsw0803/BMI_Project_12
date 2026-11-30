@@ -4,7 +4,7 @@
 Writes nucleotide sequences, the true gene tree, and family labels for evaluation.
 
 Run from the project root
-    python src/simulation/random_topology_simulator.py --config src/simulation/examples/config_random_easy.json --out data/simulated/easy
+    python src/simulation/random_topology_simulator.py --config extras/simulation_examples/config_random_easy.json --out data/simulated/easy
 
 Pseudocode
     Read the simulation settings and optional ancestral sequence
@@ -16,7 +16,6 @@ Pseudocode
 import argparse
 import json
 import random
-from collections import Counter
 from pathlib import Path
 
 from engine_core import (
@@ -75,10 +74,13 @@ def check_config(cfg):
     multipliers = cfg.get("branch_rate_multipliers")
     if not isinstance(multipliers, dict) or set(multipliers) != {"species", "family"}:
         raise ValueError("branch_rate_multipliers needs species and family maps")
-    allowed = {
-        "species": {f"S{i:02d}" for i in range(1, cfg["species_count"] + 1)},
-        "family": {f"F{i}" for i in range(1, cfg["k"] + 1)},
-    }
+    species_names = set()
+    for index in range(1, cfg["species_count"] + 1):
+        species_names.add(f"S{index:02d}")
+    family_names = set()
+    for index in range(1, cfg["k"] + 1):
+        family_names.add(f"F{index}")
+    allowed = {"species": species_names, "family": family_names}
     for kind in ("species", "family"):
         mapping = multipliers[kind]
         if not isinstance(mapping, dict):
@@ -89,9 +91,14 @@ def check_config(cfg):
 
 
 def random_species_tree(count, root_age, rng):
-    pool = [Species(f"S{i:02d}", age=0.0) for i in range(1, count + 1)]
-    ages = sorted(rng.uniform(0.01 * root_age, 0.99 * root_age)
-                  for _ in range(count - 2)) + [root_age]
+    pool = []
+    for index in range(1, count + 1):
+        pool.append(Species(f"S{index:02d}", age=0.0))
+    ages = []
+    for draw in range(count - 2):
+        ages.append(rng.uniform(0.01 * root_age, 0.99 * root_age))
+    ages.sort()
+    ages.append(root_age)
     for number, age in enumerate(ages, 1):
         first, second = rng.sample(pool, 2)
         pool.remove(first)
@@ -104,14 +111,26 @@ def random_species_tree(count, root_age, rng):
 
 def species_newick(root):
     def render(node, is_root):
-        subtree = ("(" + ",".join(render(child, False) for child in node.children) + ")") if node.children else ""
-        return subtree + node.name + ("" if is_root else f":{node.incoming_time:.12g}")
+        text = node.name
+        if node.children:
+            branches = []
+            for child in node.children:
+                branches.append(render(child, False))
+            text = "(" + ",".join(branches) + ")" + text
+        if not is_root:
+            text += f":{node.incoming_time:.12g}"
+        return text
     return render(root, True) + ";\n"
 
 
 def random_family_tree(k, minimum, maximum, rng):
-    pool = [FamilyBranch(0.0, f"F{i}") for i in range(1, k + 1)]
-    ages = sorted(rng.uniform(minimum, maximum) for _ in range(k - 1))
+    pool = []
+    for index in range(1, k + 1):
+        pool.append(FamilyBranch(0.0, f"F{index}"))
+    ages = []
+    for draw in range(k - 1):
+        ages.append(rng.uniform(minimum, maximum))
+    ages.sort()
     for age in ages:
         first, second = rng.sample(pool, 2)
         pool.remove(first)
@@ -124,7 +143,10 @@ def family_newick(root):
     if root.family is not None:
         return root.family
     assert root.children is not None
-    return "(" + ",".join(family_newick(child) for child in root.children) + ")"
+    branches = []
+    for child in root.children:
+        branches.append(family_newick(child))
+    return "(" + ",".join(branches) + ")"
 
 
 def build_gene_tree(sim, family_tree, stem_time):
@@ -152,17 +174,25 @@ def read_ancestor(cfg, config_path):
         raise ValueError("Use only one of ancestor_sequence and ancestor_fasta")
     if "ancestor_fasta" in cfg:
         path = config_path.parent.joinpath(cfg["ancestor_fasta"]).resolve()
-        records = [line.strip() for line in path.read_text(encoding="utf-8-sig").splitlines()]
-        headers = [i for i, line in enumerate(records) if line.startswith(">")]
-        if len(headers) != 1 or headers[0] != 0:
+        records = []
+        headers = []
+        for index, line in enumerate(path.read_text(encoding="utf-8-sig").splitlines()):
+            line = line.strip()
+            records.append(line)
+            if line.startswith(">"):
+                headers.append(index)
+        if headers != [0]:
             raise ValueError("ancestor_fasta must contain exactly one FASTA record")
         sequence = "".join(records[1:]).upper()
     elif "ancestor_sequence" in cfg:
         sequence = str(cfg["ancestor_sequence"]).strip().upper()
     else:
         return None
-    if not sequence or any(base not in "ACGT" for base in sequence):
+    if not sequence:
         raise ValueError("Ancestor sequence must contain only A, C, G, T")
+    for base in sequence:
+        if base not in "ACGT":
+            raise ValueError("Ancestor sequence must contain only A, C, G, T")
     return sequence
 
 
@@ -182,7 +212,12 @@ def sequences_from_ancestor(root, ancestor, rng):
 
 def save_one(cfg, folder, replicate_index, supplied_ancestor, sample_filter=None):
     rng = random.Random(cfg["seed"] + replicate_index)
-    names = [f"S{i:02d}" for i in range(1, cfg["species_count"] + 1)]
+    names = []
+    for index in range(1, cfg["species_count"] + 1):
+        names.append(f"S{index:02d}")
+    families = set()
+    for index in range(1, cfg["k"] + 1):
+        families.add(f"F{index}")
     for attempt in range(1, cfg["max_attempts"] + 1):
         species = random_species_tree(cfg["species_count"], cfg["species_root_age"], rng)
         family_tree = random_family_tree(cfg["k"], cfg["family_age_min"],
@@ -193,13 +228,20 @@ def save_one(cfg, folder, replicate_index, supplied_ancestor, sample_filter=None
         except (AttemptOverflow, RuntimeError, RecursionError):
             continue
         leaves = label_tips(root)
-        observed = {(leaf.family, leaf.species) for leaf in leaves}
         if cfg["require_all_species_families"]:
-            required = {(f"F{i}", name) for i in range(1, cfg["k"] + 1) for name in names}
+            observed = set()
+            for leaf in leaves:
+                observed.add((leaf.family, leaf.species))
+            required = set()
+            for family in families:
+                for name in names:
+                    required.add((family, name))
             accepted = required <= observed
         else:
-            accepted = all(any(leaf.family == f"F{i}" for leaf in leaves)
-                           for i in range(1, cfg["k"] + 1))
+            observed = set()
+            for leaf in leaves:
+                observed.add(leaf.family)
+            accepted = families <= observed
         if not accepted or len(leaves) < 2:
             continue
         diagnostics = {}
@@ -221,18 +263,18 @@ def save_one(cfg, folder, replicate_index, supplied_ancestor, sample_filter=None
     gene_tree_path = folder.joinpath("true_gene_tree.nwk")
     species_tree_path = folder.joinpath("sampled_species_tree.nwk")
     family_tree_path = folder.joinpath("sampled_family_topology.nwk")
-    gene_tree_path.write_text(newick(root), encoding="utf-8")
-    species_tree_path.write_text(species_newick(species), encoding="utf-8")
-    family_tree_path.write_text(family_newick(family_tree) + ";\n", encoding="utf-8")
+    gene_tree_path.write_text(newick(root))
+    species_tree_path.write_text(species_newick(species))
+    family_tree_path.write_text(family_newick(family_tree) + ";\n")
 
     ancestor_path = folder.joinpath("ancestor.fasta")
-    with open(ancestor_path, "w", encoding="utf-8") as output:
+    with open(ancestor_path, "w") as output:
         print(">ancestor", file=output)
         for start in range(0, len(ancestor), 80):
             print(ancestor[start:start + 80], file=output)
 
     sequences_path = folder.joinpath("sequences.fasta")
-    with open(sequences_path, "w", encoding="utf-8") as output:
+    with open(sequences_path, "w") as output:
         for leaf in leaves:
             seq = sequences[leaf.label]
             print(f">{leaf.label}", file=output)
@@ -240,40 +282,53 @@ def save_one(cfg, folder, replicate_index, supplied_ancestor, sample_filter=None
                 print(seq[start:start + 80], file=output)
 
     labels_path = folder.joinpath("labels.tsv")
-    with open(labels_path, "w", encoding="utf-8") as output:
+    with open(labels_path, "w") as output:
         print("leaf\tfamily\tspecies\tcopy", file=output)
         for leaf in leaves:
             copy = leaf.label.rsplit("copy", 1)[1]
             print(leaf.label, leaf.family, leaf.species, copy, sep="\t", file=output)
 
     events_path = folder.joinpath("events.jsonl")
-    with open(events_path, "w", encoding="utf-8") as output:
+    with open(events_path, "w") as output:
         for event in sim.events:
             print(json.dumps(event), file=output)
-    counts = Counter(leaf.family for leaf in leaves)
+    counts = {}
+    for leaf in leaves:
+        counts[leaf.family] = counts.get(leaf.family, 0) + 1
+    late_duplications = 0
+    losses = 0
+    family_split_ages = []
+    for event in sim.events:
+        if event["event"] == "late_duplication":
+            late_duplications += 1
+        elif event["event"] == "loss":
+            losses += 1
+        elif event["event"] == "early_duplication":
+            family_split_ages.append(event["age"])
+    family_split_ages.sort(reverse=True)
+    ancestor_source = "random"
+    if supplied_ancestor:
+        ancestor_source = "provided"
     meta = {
         "replicate": replicate_index + 1,
         "seed": cfg["seed"] + replicate_index,
         "accepted_attempt": attempt,
         "family_count": cfg["k"],
         "leaf_count": len(leaves),
-        "family_sizes": dict(counts),
-        "late_duplication_events": sum(e["event"] == "late_duplication" for e in sim.events),
-        "loss_events": sum(e["event"] == "loss" for e in sim.events),
+        "family_sizes": counts,
+        "late_duplication_events": late_duplications,
+        "loss_events": losses,
         "species_tree": species_newick(species).strip(),
         "family_topology": family_newick(family_tree) + ";",
-        "family_split_ages": sorted(
-            (e["age"] for e in sim.events if e["event"] == "early_duplication"),
-            reverse=True,
-        ),
-        "ancestor_sequence_source": "provided" if supplied_ancestor else "random",
+        "family_split_ages": family_split_ages,
+        "ancestor_sequence_source": ancestor_source,
         "sequence_length": len(ancestor),
         "config": cfg,
     }
     if sample_filter is not None:
         meta["distance_diagnostics"] = diagnostics
     metadata_path = folder.joinpath("metadata.json")
-    metadata_path.write_text(json.dumps(meta) + "\n", encoding="utf-8")
+    metadata_path.write_text(json.dumps(meta) + "\n")
     return meta
 
 
@@ -284,12 +339,12 @@ def main():
     cli.add_argument("--out", type=Path)
     args = cli.parse_args()
     if args.write_example:
-        args.write_example.write_text(json.dumps(EXAMPLE) + "\n", encoding="utf-8")
+        args.write_example.write_text(json.dumps(EXAMPLE) + "\n")
         print(f"Wrote {args.write_example}")
         return
     if not args.config or not args.out:
         cli.error("provide --config and --out, or --write-example")
-    cfg = json.loads(args.config.read_text(encoding="utf-8"))
+    cfg = json.loads(args.config.read_bytes())
     check_config(cfg)
     ancestor = read_ancestor(cfg, args.config)
     for index in range(cfg["replicates"]):

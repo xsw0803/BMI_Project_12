@@ -6,7 +6,7 @@ Run from the repository root with a new output path:
 python3 src/simulation/batch_generation/generate_benchmark.py --out data/simulated/benchmark_01
 ```
 
-The settings are in `benchmark_config.json`. A run produces two experiment series:
+The settings are in [benchmark_config.json](../src/simulation/batch_generation/benchmark_config.json). A run produces two experiment series:
 
 | Series | Conditions | Varying factor | Fixed factors |
 | --- | --- | --- | --- |
