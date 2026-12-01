@@ -1,384 +1,196 @@
-"""Run the clustering methods on real or simulated trees.
+'''
+Run the clustering methods on all prepared simulation trees.
 
 Run from the project root
-    python -m src.benchmark.run_benchmark --cases data/examples/cases.tsv --out results/demo.tsv
+    python -m src.benchmark.run_benchmark
+Results go in results/simulated_benchmark.tsv and its summary table.
 
 Pseudocode
-    Read the list of samples or a single simulation folder
-    Give the genes anonymous IDs and match them with the reference labels
-    Run each method on the same tree and record its time
-    Compare the predicted groups with the reference families
-    Save one row per sample and method
-"""
-import argparse
-import csv
-import json
-import math
-import random
-import sys
-from collections import Counter
-from pathlib import Path
+    for split in development and test:
+        for sample in manifest.tsv:
+            read true_gene_tree.nwk and labels.tsv
+            for method in the selected methods:
+                time the clustering for the requested k
+                if the method returns a partition:
+                    compare predicted groups with reference families
+                else:
+                    record no_partition and leave the scores missing
+                add one result row for the tree and method
+    group rows by split, experiment, condition, k and method
+    report the success rate and median gene count across all runs
+    report the mean ARI, median runtime and mean single-gene group count from successful runs
+    write the detailed results and summary tables
+'''
+
+import os
+from statistics import mean, median
 from time import perf_counter
 
-import numpy as np
-from sklearn.metrics import adjusted_rand_score
-
-from src.benchmark.baselines import longest_edges, treecluster_max, upgma, ward_sqrt
-from src.input.gene_tree import Tree, gene_distances, parse_newick, read_newick, unrooted_newick
-from src.tree_clustering.diagnostics import is_reachable, partition_cost
-from src.tree_clustering.dp import NoLegalPartition, solve
-
-METHODS = {
-    "M1": {"name": "q-DP, min size 2 (main)", "objective": "q", "min_size": 2},
-    "B1": {"name": "longest edges", "predict": longest_edges},
-    "B2": {"name": "Ward on sqrt(d)", "predict": ward_sqrt},
-    "B3": {"name": "TreeCluster max", "predict": treecluster_max},
-    "B4": {"name": "UPGMA", "predict": upgma},
-    "M2": {"name": "PD-DP, min size 2", "objective": "pd", "min_size": 2},
-    "A1": {"name": "q-DP, min size 1", "objective": "q", "min_size": 1},
-}
-
-COLUMNS = ("case_id", "base_id", "split", "scenario", "tree_kind", "method", "method_name",
-           "N", "k_target", "k_observed", "status", "ari", "pair_precision", "pair_recall",
-           "exact_recovery", "n_singletons", "overlap_O", "truth_convex", "truth_reachable", "cost_pred",
-           "cost_truth", "error_class", "predict_s")
-COST_TOL = 1e-9
+from src.benchmark.methods import METHODS
+from src.benchmark.score import label_metrics
+from src.input.gene_tree import parse_newick
 
 
-def read_tsv(path):
-    with open(path, encoding="utf-8-sig", newline="") as file:
-        return list(csv.DictReader(file, delimiter="\t"))
+def run_sample(folder, sample, methods):
+    # The prepared tree and label file use the same gene names.
+    with open(f"{folder}/true_gene_tree.nwk") as file:
+        newick = file.read().strip()
 
+    tree = parse_newick(newick)
+    gene_count = len(tree.genes)
 
-def load_simulated_case(folder, base_id=None, split="development", tree_path=None):
-    metadata_path = folder.joinpath("metadata.json")
-    metadata = json.loads(metadata_path.read_bytes())
-    base_id = base_id or folder.name
-    case_id = base_id
-    tree_kind = "simulated_true"
-    if tree_path is None:
-        tree_path = folder.joinpath("true_gene_tree.nwk")
-    else:
-        case_id += "/inferred"
-        tree_kind = "simulated_inferred"
-    return {
-        "case_id": case_id, "base_id": base_id, "split": split,
-        "scenario": base_id.rpartition("/")[0] or "simulated", "tree_kind": tree_kind,
-        "tree_path": tree_path, "truth_path": folder.joinpath("labels.tsv"),
-        "k": int(metadata["family_count"]), "label_columns": ("leaf", "family"),
-    }
-
-
-def load_cases(args):
-    cases = []
-    if args.cases is not None:
-        folder = args.cases.parent
-        for case in read_tsv(args.cases):
-            case["tree_path"] = folder.joinpath(case["tree_path"])
-            case["truth_path"] = folder.joinpath(case["truth_path"])
-            case["k"] = int(case["k"])
-            case["label_columns"] = ("gene_id", "family_id")
-            cases.append(case)
-    elif args.manifest is not None:
-        for row in read_tsv(args.manifest):
-            folder = args.manifest.parent.joinpath(row["folder"])
-            case = load_simulated_case(folder, row["folder"], args.split or "development")
-            reported_k = row.get("k")
-            if reported_k and int(reported_k) != case["k"]:
-                print(f"k differs from metadata for {row['folder']}", file=sys.stderr)
-                return None
-            if row.get("experiment") and row.get("condition"):
-                case["scenario"] = f"{row['experiment']}/k{case['k']}/{row['condition']}"
-            cases.append(case)
-    else:
-        cases.append(load_simulated_case(args.simulated, split=args.split or "development",
-                                         tree_path=args.tree))
-    return cases
-
-
-def read_truth(path, columns=("gene_id", "family_id")):
-    gene_column, family_column = columns
-    labels = {}
-    for row in read_tsv(path):
-        gene = row.get(gene_column)
-        family = row.get(family_column)
-        if not gene or not family or gene in labels:
-            return None
-        labels[gene] = family
-    return labels
-
-
-def prepare_case(case):
-    tree = read_newick(case["tree_path"])
-    truth = read_truth(case["truth_path"], case["label_columns"])
-    if truth is None:
-        return {"problem": "reference labels contain missing or duplicate entries"}
-    if set(tree.gene_names) != set(truth):
-        return {"problem": "tree and reference labels contain different genes"}
-    if len(set(truth.values())) != case["k"]:
-        return {"problem": "number of truth families differs from k"}
-    if not 1 <= case["k"] <= len(tree.genes):
-        return {"problem": "k is outside the number of tree leaves"}
-
-    # The same sample gets the same anonymous IDs in every tree version.
-    genes = sorted(tree.gene_names)
-    random.Random(case["base_id"]).shuffle(genes)
-    aliases = {}
-    for index, gene in enumerate(genes, 1):
-        aliases[gene] = f"gene_{index:06d}"
-    names = list(tree.names)
-    for node in tree.genes:
-        names[node] = aliases[names[node]]
-    renamed_tree = Tree(tuple(names), tree.parent, tree.length, tree.is_gene, tree.genes)
-    newick = unrooted_newick(renamed_tree)[0]
-    labels = {}
-    for gene, family in truth.items():
-        labels[aliases[gene]] = family
-    return {"newick": newick, "tree": parse_newick(newick), "labels": labels, "aliases": aliases}
-
-
-def evaluate_case(case, method_ids):
-    k = case["k"]
-    sample = {
-        "case_id": case["case_id"], "base_id": case["base_id"], "split": case["split"],
-        "scenario": case["scenario"], "tree_kind": case["tree_kind"], "k_target": k,
-    }
-    try:
-        prepared = prepare_case(case)
-    except (OSError, ValueError, IndexError) as problem:
-        prepared = {"problem": str(problem)}
-    if "problem" not in prepared:
-        newick = prepared["newick"]
-        tree = prepared["tree"]
-        truth = prepared["labels"]
-        distances = gene_distances(tree)
-        sample["N"] = len(tree.genes)
-        sample["overlap_O"] = overlap_index(distances, tree.gene_names, truth)
-        sample["truth_convex"] = is_reachable(tree, groups_of(truth), 1)
+    # The first two columns give the gene and its reference family.
+    truth = {}
+    with open(f"{folder}/labels.tsv") as file:
+        file.readline()  # Skip the header.
+        for line in file:
+            columns = line.strip().split("\t")
+            gene = columns[0]
+            family = columns[1]
+            truth[gene] = family
 
     rows = []
-    for method_id in method_ids:
-        method = METHODS[method_id]
-        row = sample.copy()
-        row["method"] = method_id
-        row["method_name"] = method["name"]
-        rows.append(row)
-        if "problem" in prepared:
-            row["status"] = "DATA_ERROR: " + prepared["problem"]
-            continue
+    k = sample["k"]
 
-        # Time the clustering call. Scoring happens after the timer stops.
-        row["status"] = "ok"
+    for method_name in methods:
+        predict, min_size = methods[method_name]
+
+        # DP returns a partition dictionary. The baselines return gene labels.
         started = perf_counter()
-        try:
-            if "objective" in method:
-                prediction = solve(tree, k, method["objective"], method["min_size"]).labels
-            else:
-                prediction = method["predict"](newick, k)
-        except NoLegalPartition:
-            row["status"] = "NO_LEGAL_PARTITION"
-        row["predict_s"] = perf_counter() - started
-        if row["status"] != "ok":
-            continue
-        if prediction is None:
-            row["status"] = "K_UNATTAINABLE"
-            continue
+        if min_size is None:
+            prediction = predict(newick, k)
+        else:
+            partition = predict(tree, k, min_size)
+            prediction = None
+            if partition is not None:
+                prediction = partition["labels"]
 
-        scores = label_metrics(prediction, truth)
-        if scores is None:
-            row["status"] = "LABEL_MISMATCH"
-            continue
-        row.update(scores)
-        if scores["k_observed"] != k:
-            row["status"] = "K_MISMATCH"
-        elif "objective" in method:
-            row.update(dp_error_class(tree, prediction, truth, method["objective"],
-                                      method["min_size"], distances))
+        runtime = perf_counter() - started
+
+        # Keep a result row even when the method cannot return k groups.
+        row = sample.copy()
+        row.update({
+            "method": method_name,
+            "gene_count": gene_count,
+            "status": "no_partition",
+            "ari": "NA",
+            "runtime_s": runtime,
+            "pair_precision": "NA",
+            "pair_recall": "NA",
+            "single_gene_cluster_count": "NA",
+        })
+
+        # Score after timing so the runtime only covers clustering.
+        if prediction is not None:
+            row["status"] = "ok"
+            row.update(label_metrics(prediction, truth))
+
+        rows.append(row)
+
     return rows
 
 
-def label_metrics(prediction, truth):
-    """Compare the predicted groups with the reference families by gene ID."""
-    if set(prediction) != set(truth):
-        return None
-    predicted = []
-    reference = []
-    for gene in sorted(truth):
-        predicted.append(str(prediction[gene]))
-        reference.append(str(truth[gene]))
-
-    predicted_sizes = Counter(predicted).values()
-    reference_sizes = Counter(reference).values()
-    # A pair agrees when both genes share a predicted group and a reference family.
-    shared_sizes = Counter(zip(predicted, reference)).values()
-    shared_pairs = count_pairs(shared_sizes)
-    predicted_pairs = count_pairs(predicted_sizes)
-    reference_pairs = count_pairs(reference_sizes)
-
-    precision = math.nan
-    recall = math.nan
-    if predicted_pairs:
-        precision = shared_pairs / predicted_pairs
-    if reference_pairs:
-        recall = shared_pairs / reference_pairs
-    singletons = 0
-    for size in predicted_sizes:
-        if size == 1:
-            singletons += 1
-    return {
-        "ari": float(adjusted_rand_score(reference, predicted)),
-        "pair_precision": precision,
-        "pair_recall": recall,
-        "exact_recovery": shared_pairs == predicted_pairs == reference_pairs,
-        "k_observed": len(predicted_sizes),
-        "n_singletons": singletons,
-    }
-
-
-def count_pairs(group_sizes):
-    pairs = 0
-    for size in group_sizes:
-        pairs += size * (size - 1) // 2
-    return pairs
-
-
-def overlap_index(distances, gene_names, truth):
-    """Compare within-family and between-family distances. Zero means separated."""
-    labels = []
-    for gene in gene_names:
-        labels.append(truth[gene])
-    families = np.array(labels)
-    first, second = np.triu_indices(len(gene_names), 1)
-    same_family = families[first] == families[second]
-    pair_distances = distances[first, second]
-    within = pair_distances[same_family]
-    between = np.sort(pair_distances[~same_family])
-    if len(within) == 0 or len(between) == 0:
-        return math.nan
-
-    # Count the shorter between-family distances and give ties half weight.
-    smaller = np.searchsorted(between, within, side="left")
-    smaller_or_equal = np.searchsorted(between, within, side="right")
-    ties = smaller_or_equal - smaller
-    return float((smaller + 0.5 * ties).sum() / (len(within) * len(between)))
-
-
-def groups_of(labels):
+def summarize_rows(rows):
+    # Compare repetitions of the same method under the same conditions.
     groups = {}
-    for gene, label in labels.items():
-        if label not in groups:
-            groups[label] = set()
-        groups[label].add(gene)
-    return list(groups.values())
+    for row in rows:
+        key = (row["split"], row["experiment"], row["condition"], row["k"], row["method"])
+        if key not in groups:
+            groups[key] = []
+        groups[key].append(row)
+
+    summaries = []
+    for split, experiment, condition, k, method in sorted(groups):
+        group = groups[(split, experiment, condition, k, method)]
+        gene_counts = []
+        scores = []
+        runtimes = []
+        single_gene_counts = []
+
+        # Record tree sizes for all runs. Use successful runs for scores and time.
+        for row in group:
+            gene_counts.append(row["gene_count"])
+            if row["status"] == "ok":
+                scores.append(row["ari"])
+                runtimes.append(row["runtime_s"])
+                single_gene_counts.append(row["single_gene_cluster_count"])
+
+        summary = {
+            "split": split,
+            "experiment": experiment,
+            "condition": condition,
+            "k": k,
+            "method": method,
+            "run_count": len(group),
+            "success_rate": len(scores) / len(group),
+            "median_gene_count": median(gene_counts),
+            "mean_ari": "NA",
+            "median_runtime_s": "NA",
+            "mean_single_gene_cluster_count": "NA",
+        }
+
+        # Leave scores and time missing if every attempt failed.
+        if scores:
+            summary["mean_ari"] = mean(scores)
+            summary["median_runtime_s"] = median(runtimes)
+            summary["mean_single_gene_cluster_count"] = mean(single_gene_counts)
+
+        summaries.append(summary)
+
+    return summaries
 
 
-def dp_error_class(tree, prediction, truth, objective, min_size, distances):
-    """Compare the two partitions and check if DP could recover the reference."""
-    predicted_groups = groups_of(prediction)
-    reference_groups = groups_of(truth)
-    reachable = is_reachable(tree, reference_groups, min_size)
-    cost_pred = partition_cost(tree, predicted_groups, objective, distances)
-    cost_truth = partition_cost(tree, reference_groups, objective, distances)
-    # Sort both the gene names and the groups so labels and order do not matter.
-    predicted = []
-    for group in predicted_groups:
-        predicted.append(sorted(group))
-    predicted.sort()
-    reference = []
-    for group in reference_groups:
-        reference.append(sorted(group))
-    reference.sort()
-    tolerance = COST_TOL * max(abs(cost_truth), abs(cost_pred))
-    if predicted == reference:
-        error_class = "correct"
-    elif not reachable:
-        error_class = "unreachable"
-    elif cost_truth > cost_pred + tolerance:
-        error_class = "objective_mismatch"
-    elif cost_truth >= cost_pred - tolerance:
-        error_class = "tie"
-    else:
-        error_class = "search_suboptimal"
-    return {"truth_reachable": reachable, "cost_pred": cost_pred,
-            "cost_truth": cost_truth, "error_class": error_class}
+def write_table(path, rows):
+    # The rows all have the same keys. Use the first row for the header order.
+    columns = list(rows[0])
 
+    with open(path, "w") as file:
+        print("\t".join(columns), file=file)
 
-def write_rows(rows, path):
-    delimiter = "\t"
-    if path.suffix.lower() == ".csv":
-        delimiter = ","
-    with open(path, "w", newline="") as file:
-        writer = csv.writer(file, delimiter=delimiter, lineterminator="\n")
-        writer.writerow(COLUMNS)
         for row in rows:
             values = []
-            for column in COLUMNS:
-                values.append(format_value(row.get(column)))
-            writer.writerow(values)
+            for column in columns:
+                values.append(str(row[column]))
+
+            print("\t".join(values), file=file)
 
 
-def format_value(value):
-    if value is None or (isinstance(value, float) and math.isnan(value)):
-        return "NA"
-    if isinstance(value, bool):
-        if value:
-            return "yes"
-        return "no"
-    if isinstance(value, float):
-        return f"{value:.6g}"
-    return str(value)
-
-
-def main(argv=None):
-    parser = argparse.ArgumentParser()
-    source = parser.add_mutually_exclusive_group(required=True)
-    source.add_argument("--cases", type=Path)
-    source.add_argument("--manifest", type=Path)
-    source.add_argument("--simulated", type=Path)
-    parser.add_argument("--tree", type=Path)
-    parser.add_argument("--split", choices=("development", "test"))
-    parser.add_argument("--methods")
-    parser.add_argument("--out", type=Path, required=True)
-    args = parser.parse_args(argv)
-    if args.tree is not None and args.simulated is None:
-        print("--tree requires --simulated", file=sys.stderr)
-        return
-    if args.cases is not None and args.split is not None:
-        print("--split comes from the --cases file", file=sys.stderr)
-        return
-
-    method_ids = list(METHODS)
-    if args.methods is not None:
-        method_ids = []
-        for value in args.methods.split(","):
-            method_id = value.strip()
-            if method_id not in METHODS or method_id in method_ids:
-                print(f"Unknown or repeated method {method_id}. Choose from {', '.join(METHODS)}.",
-                      file=sys.stderr)
-                return
-            method_ids.append(method_id)
-
+def main(methods=METHODS, data_folder="data/simulated",
+         output_folder="results", result_name="simulated_benchmark"):
     rows = []
-    case_ids = set()
-    try:
-        cases = load_cases(args)
-        if cases is None:
-            return
-        for case in cases:
-            case_id = case["case_id"]
-            if case_id in case_ids:
-                print(f"Duplicate sample ID {case_id}.", file=sys.stderr)
-                return
-            case_ids.add(case_id)
-        for case in cases:
-            rows.extend(evaluate_case(case, method_ids))
-    except (OSError, KeyError, ValueError) as problem:
-        print(problem, file=sys.stderr)
-        return
 
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    write_rows(rows, args.out)
-    print(f"Wrote {len(rows)} rows to {args.out}.")
+    # Folder names in a manifest are relative to its own dataset split.
+    for split in ("development", "test"):
+        split_folder = f"{data_folder}/{split}"
+        manifest = f"{split_folder}/manifest.tsv"
+
+        with open(manifest) as file:
+            file.readline()  # Skip the header.
+
+            for line in file:
+                # The first four columns describe the sample. The last gives its folder.
+                columns = line.strip().split("\t")
+                sample = {
+                    "split": split,
+                    "experiment": columns[0],
+                    "condition": columns[2],
+                    "k": int(columns[1]),
+                    "replicate": int(columns[3]),
+                }
+
+                folder = f"{split_folder}/{columns[-1]}"
+                rows.extend(run_sample(folder, sample, methods))
+
+    # Both result files use the same output folder and name prefix.
+    os.makedirs(output_folder, exist_ok=True)
+    result_path = f"{output_folder}/{result_name}.tsv"
+    summary_path = f"{output_folder}/{result_name}_summary.tsv"
+
+    write_table(result_path, rows)
+    write_table(summary_path, summarize_rows(rows))
+
+    print(f"Wrote {len(rows)} rows to {result_path}.")
+    print(f"Wrote the summary to {summary_path}.")
 
 
 if __name__ == "__main__":

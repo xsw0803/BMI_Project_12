@@ -1,14 +1,17 @@
 '''
-Read Newick gene trees and provide the operations used by clustering.
+Read and write Newick trees and provide the operations used by clustering.
 
 Pseudocode
-    Read a valid Newick tree and record each node, parent and branch length
-    List the nodes that are leaf genes
-    Use the same tree walk for clustering, path distances and Newick output
-    For benchmarking, simplify the branches and write from the leaves to a chosen root
+    Read the Newick text and record each node, its parent and its branch length
+    Write rooted trees by joining the Newick text of each node's children
+    Collect the leaf names below each node by visiting children before parents
+    Give gene groups numbers ordered by their first gene names
+    Measure distances from each gene by visiting parents before children
+    Remove unused branches and join branches through extra internal nodes
+    Choose a root and build the standard Newick text from the leaves up
 '''
+
 from pathlib import Path
-import numpy as np
 
 
 class Tree:
@@ -28,6 +31,25 @@ class Tree:
 def read_newick(path):
     text = Path(path).read_bytes().decode()
     return parse_newick(text)
+
+
+def write_newick(root, path):
+    # Build the text of each branch from the leaves back to the root.
+    def branch_text(node):
+        branches = []
+        for child in node["children"]:
+            text = branch_text(child)
+            text += f":{child['length']:.12g}"
+            branches.append(text)
+
+        name = node["name"]
+        if branches:
+            return "(" + ",".join(branches) + ")" + name
+        return name
+
+    text = branch_text(root) + ";"
+    with open(path, "w") as file:
+        print(text, file=file)
 
 
 def parse_newick(text):
@@ -130,7 +152,23 @@ def genes_below(tree):
     return below
 
 
+def label_components(tree, components):
+    # Give each gene its group number, ordered by the first name in each group.
+    group_numbers = {}
+    for node in sorted(components, key=lambda node: tree.names[node]):
+        group = components[node]
+        if group not in group_numbers:
+            group_numbers[group] = len(group_numbers) + 1
+    labels = {}
+    for node, group in components.items():
+        labels[tree.names[node]] = group_numbers[group]
+    return labels
+
+
 def gene_distances(tree):
+    # Reading and writing Newick only needs the standard library.
+    import numpy as np
+
     # Path-length distance matrix between genes, in tree.genes order.
     adj = adjacency(tree)
     n_genes = len(tree.genes)
