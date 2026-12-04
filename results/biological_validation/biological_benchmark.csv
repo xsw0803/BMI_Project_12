@@ -1,16 +1,16 @@
 dataset,k,method,gene_count,status,runtime_ms,pair_precision_pct,pair_recall_pct,ari,single_gene_cluster_count
-actin57,4,Our method (q-DP),57,ok,6.26,80.25,82.77,0.76,0
-actin57,4,PD-DP,57,ok,6.05,24.02,80.16,0.00,0
-actin57,4,Longest edges,57,ok,0.44,23.86,85.90,-0.00,2
-actin57,4,Ward,57,ok,2.00,80.25,82.77,0.76,0
-actin57,4,TreeCluster,57,ok,7.05,72.66,81.20,0.69,0
-actin57,4,UPGMA,57,ok,1.96,48.71,78.59,0.43,0
 serpina36,4,Our method (q-DP),36,ok,3.17,100.00,100.00,1.00,0
 serpina36,4,PD-DP,36,ok,3.03,100.00,100.00,1.00,0
-serpina36,4,Longest edges,36,ok,0.29,61.23,92.67,0.63,1
 serpina36,4,Ward,36,ok,0.83,100.00,100.00,1.00,0
 serpina36,4,TreeCluster,36,ok,3.58,100.00,100.00,1.00,0
 serpina36,4,UPGMA,36,ok,0.82,100.00,100.00,1.00,0
+actin57,4,Our method (q-DP),57,ok,6.26,80.25,82.77,0.76,0
+actin57,4,Ward,57,ok,2.00,80.25,82.77,0.76,0
+actin57,4,TreeCluster,57,ok,7.05,72.66,81.20,0.69,0
+serpina36,4,Longest edges,36,ok,0.29,61.23,92.67,0.63,1
+actin57,4,UPGMA,57,ok,1.96,48.71,78.59,0.43,0
+actin57,4,PD-DP,57,ok,6.05,24.02,80.16,0.00,0
+actin57,4,Longest edges,57,ok,0.44,23.86,85.90,-0.00,2
 tubb2_12,2,Our method (q-DP),12,ok,0.50,41.18,46.67,-0.09,0
 tubb2_12,2,PD-DP,12,ok,0.47,41.18,46.67,-0.09,0
 tubb2_12,2,Longest edges,12,ok,0.10,41.18,46.67,-0.09,0

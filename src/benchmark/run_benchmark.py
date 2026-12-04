@@ -21,6 +21,7 @@ Pseudocode
     report the median runtime and mean precision, recall and ARI from successful runs
     save CSV summaries for each difficulty and k
     for the regular benchmark, also save one overview row per method on the test set
+    order the score reports from highest to lowest ARI
 '''
 
 import math
@@ -151,6 +152,12 @@ def summarize_rows(results):
 
 
 def write_csv(table, path):
+    # Score reports rank by ARI before rounding. Equal scores keep their order.
+    for column in ("ari", "mean_ari", "ARI"):
+        if column in table.columns:
+            table = table.sort_values(column, ascending=False, kind="stable", na_position="last")
+            break
+
     # Keep two decimal places for measurements and show missing scores as NA.
     table.to_csv(path, index=False, float_format="%.2f", na_rep="NA")
 
@@ -184,7 +191,7 @@ def write_difficulty_tables(summary, output_folder):
 
 
 def write_overview(results, path):
-    # Use the test set for the overall comparison, with our method first.
+    # Compare methods on the test set before ranking them by mean ARI.
     test = results[results["split"] == "test"]
     rows = []
     for method, group in test.groupby("method", sort=False):

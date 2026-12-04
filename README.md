@@ -35,14 +35,16 @@ The file should contain one tree ending with a semicolon, with unique unquoted l
 
 | Output after a run | What to look for |
 | --- | --- |
-| `results/benchmark/benchmark_overview.csv` | Start here for a comparison on the 60 simulated test trees. The first row is **Our method (q-DP)**. |
+| `results/benchmark/benchmark_overview.csv` | Start here for a comparison on the 60 simulated test trees. The project method is labelled **Our method (q-DP)**. |
 | `results/benchmark/simulated_benchmark/` | The simulated benchmark detail and summary CSVs, plus difficulty reports grouped by `k`. |
 | `results/benchmark/simulated_sensitivity/` | Reports from the separate minimum cluster size comparison, with the same layout as the simulated benchmark. |
 | `results/biological_validation/biological_benchmark.csv` | Runtime, precision, recall and ARI for each method on each biological dataset. |
 | `results/biological_validation/<dataset>/` | The q-DP assignments in `clusters.csv` and the cut branches in `cut_edges.csv`. |
 | `results/biological_validation/user_tree/tree_k<k>/` | The same two CSVs for a tree supplied at the prompt. |
 
-Runtime is in milliseconds. Precision and recall are percentages, and ARI uses its original scale. The overview and grouped reports show median runtime and mean scores for successful runs, to two decimal places.
+Score tables are sorted from highest to lowest ARI, with missing scores at the end. Runtime is in milliseconds. Precision and recall are percentages, and ARI uses its original scale. The overview and grouped reports show median runtime and mean scores for successful runs, to two decimal places.
+
+The benchmark figures show mean test-set ARI across all six methods overall and by difficulty. [ARI overview](results/benchmark/ari_overview.png) · [ARI by difficulty](results/benchmark/ari_by_difficulty.png)
 
 ## Run an analysis separately
 
