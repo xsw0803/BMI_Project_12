@@ -5,3 +5,4 @@ scikit-learn==1.9.1
 treecluster==1.0.5
 treeswift==1.1.51
 niemads==1.0.16
+pandas

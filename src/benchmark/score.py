@@ -8,7 +8,7 @@ Pseudocode
         for gene in truth:
             append its predicted and reference labels in the same order
             count it in its predicted group, reference family and label pair
-        predicted_pairs <- sum of size × (size - 1) / 2 over predicted groups
+        predicted_pairs <- sum of size * (size - 1) / 2 over predicted groups
         reference_pairs <- apply the same count to reference families
         shared_pairs <- apply the same count to groups with both labels in common
         start with precision and recall undefined

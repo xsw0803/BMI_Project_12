@@ -1,0 +1,4 @@
+case_id	k	tree_path	truth_path
+actin57	4	actin_57_data/gene_tree.nwk	actin_57_data/truth.tsv
+serpina36	4	serpina_36_data/gene_tree.nwk	serpina_36_data/truth.tsv
+tubb2_12	2	tubb2_12_data/gene_tree.nwk	tubb2_12_data/truth.tsv

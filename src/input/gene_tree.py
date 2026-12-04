@@ -2,7 +2,10 @@
 Read and write Newick trees and provide the operations used by clustering.
 
 Pseudocode
+    Check that the user-supplied path points to a readable tree file
+    If the file or tree is invalid, print what the user needs to fix
     Read the Newick text and record each node, its parent and its branch length
+    Check that the user tree has unique leaf names and finite, nonnegative branch lengths
     Write rooted trees by joining the Newick text of each node's children
     Collect the leaf names below each node by visiting children before parents
     Give gene groups numbers ordered by their first gene names
@@ -11,6 +14,8 @@ Pseudocode
     Choose a root and build the standard Newick text from the leaves up
 '''
 
+import math
+import os
 from pathlib import Path
 
 
@@ -33,6 +38,56 @@ def read_newick(path):
     return parse_newick(text)
 
 
+def read_user_tree(path):
+    # Check the path before opening the file.
+    if os.path.isdir(path):
+        print(f"'{path}' is a folder. Enter the path to a tree file.")
+        return
+    if not os.path.isfile(path):
+        print(f"No file found at '{path}'.")
+        return
+    if not os.access(path, os.R_OK):
+        print(f"Could not read '{path}'. Check the file permissions.")
+        return
+
+    # A replacement character marks text that could not be decoded.
+    text = Path(path).read_text(encoding="utf-8-sig", errors="replace").strip()
+    if "\ufffd" in text:
+        print("The tree file must be readable text.")
+        return
+    if not text:
+        print("The tree file is empty.")
+        return
+    if text.count(";") != 1 or not text.endswith(";"):
+        print("Enter a file containing one Newick tree ending with a semicolon.")
+        return
+
+    tree = parse_newick(text)
+    if tree is None:
+        print("Check the Newick format and give each branch a numeric length.")
+        return
+
+    # Each gene must have its own name to appear in the clustering output.
+    if len(tree.gene_names) < 2:
+        print("The tree must contain at least two genes.")
+        return
+
+    for name in tree.gene_names:
+        if len(name.split()) != 1 or "'" in name or '"' in name:
+            print("Each leaf needs a name without spaces or quotes.")
+            return
+    if len(set(tree.gene_names)) != len(tree.gene_names):
+        print("Each leaf needs a unique name.")
+        return
+
+    for length in tree.length:
+        if not math.isfinite(length) or length < 0:
+            print("Branch lengths must be finite and nonnegative.")
+            return
+
+    return tree
+
+
 def write_newick(root, path):
     # Build the text of each branch from the leaves back to the root.
     def branch_text(node):
@@ -52,6 +107,28 @@ def write_newick(root, path):
         print(text, file=file)
 
 
+def is_branch_number(text):
+    # A branch length can use a decimal point and an optional exponent.
+    parts = text.lower().split("e")
+    if len(parts) > 2:
+        return False
+
+    number = parts[0]
+    if number.startswith(("+", "-")):
+        number = number[1:]
+    if not number.replace(".", "", 1).isdecimal():
+        return False
+
+    if len(parts) == 2:
+        exponent = parts[1]
+        if exponent.startswith(("+", "-")):
+            exponent = exponent[1:]
+        if not exponent.isdecimal():
+            return False
+
+    return True
+
+
 def parse_newick(text):
     # Read one well-formed Newick tree with unquoted names and branch lengths.
     parent = []
@@ -67,6 +144,15 @@ def parse_newick(text):
     for end, char in enumerate(text):
         if char not in "(),;":
             continue
+
+        # A subtree can only open where a new node is expected.
+        if char == "(" and (node is not None or text[start:end].strip()):
+            return
+        if char in ",)" and not stack:
+            return
+        if char == ";" and stack:
+            return
+
         if node is None:
             node = len(parent)
             if stack:
@@ -86,9 +172,14 @@ def parse_newick(text):
         else:
             parts = text[start:end].split(":", 1)
             names[node] = parts[0].strip()
-            # Node zero is the root and has no incoming branch.
+            # The root has no incoming branch. Check every other length before converting it.
             if node != 0:
-                lengths[node] = float(parts[1])
+                if len(parts) < 2:
+                    return
+                length = parts[1].strip()
+                if not is_branch_number(length):
+                    return
+                lengths[node] = float(length)
             if char == ")":
                 node = stack.pop()
             elif char == ";":

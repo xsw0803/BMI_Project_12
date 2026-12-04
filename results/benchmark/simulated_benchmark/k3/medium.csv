@@ -1,0 +1,13 @@
+split,experiment,condition,k,method,run_count,success_rate,median_gene_count,median_runtime_ms,mean_pair_precision_pct,mean_pair_recall_pct,mean_ari,mean_single_gene_cluster_count
+development,difficulty,medium,3,Longest edges,5,1.00,23.00,0.16,34.92,80.73,0.08,1.40
+development,difficulty,medium,3,Our method (q-DP),5,1.00,23.00,1.46,100.00,100.00,1.00,0.00
+development,difficulty,medium,3,PD-DP,5,1.00,23.00,1.44,49.90,79.25,0.30,0.00
+development,difficulty,medium,3,TreeCluster,5,1.00,23.00,1.60,100.00,100.00,1.00,0.00
+development,difficulty,medium,3,UPGMA,5,1.00,23.00,0.36,77.09,95.17,0.70,0.60
+development,difficulty,medium,3,Ward,5,1.00,23.00,0.39,96.83,95.84,0.95,0.00
+test,difficulty,medium,3,Longest edges,5,1.00,21.00,0.15,31.79,83.79,0.02,2.00
+test,difficulty,medium,3,Our method (q-DP),5,1.00,21.00,1.29,100.00,100.00,1.00,0.00
+test,difficulty,medium,3,PD-DP,5,1.00,21.00,1.24,49.64,75.63,0.30,0.00
+test,difficulty,medium,3,TreeCluster,5,1.00,21.00,1.29,100.00,100.00,1.00,0.00
+test,difficulty,medium,3,UPGMA,5,1.00,21.00,0.32,86.33,93.75,0.81,0.20
+test,difficulty,medium,3,Ward,5,1.00,21.00,0.32,100.00,100.00,1.00,0.00

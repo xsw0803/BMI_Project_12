@@ -8,7 +8,7 @@ Pseudocode
     use q-DP from the benchmark with a minimum group size of 2
     add the same solver with a minimum group size of 1
     run both settings on the prepared development and test trees
-    write the comparison tables with the simulated_sensitivity prefix
+    write the reports under results/benchmark/simulated_sensitivity
 '''
 
 from src.benchmark.methods import METHODS

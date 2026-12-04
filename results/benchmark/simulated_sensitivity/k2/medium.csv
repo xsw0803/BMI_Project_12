@@ -1,0 +1,5 @@
+split,experiment,condition,k,method,run_count,success_rate,median_gene_count,median_runtime_ms,mean_pair_precision_pct,mean_pair_recall_pct,mean_ari,mean_single_gene_cluster_count
+development,difficulty,medium,2,Our method (q-DP),5,1.00,16.00,0.72,100.00,100.00,1.00,0.00
+development,difficulty,medium,2,q-DP (min size 1),5,1.00,16.00,0.88,100.00,100.00,1.00,0.00
+test,difficulty,medium,2,Our method (q-DP),5,1.00,16.00,0.71,100.00,100.00,1.00,0.00
+test,difficulty,medium,2,q-DP (min size 1),5,1.00,16.00,0.86,100.00,100.00,1.00,0.00

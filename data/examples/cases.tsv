@@ -1,2 +1,0 @@
-case_id	base_id	split	scenario	tree_kind	tree_path	truth_path	k
-demo	demo	development	example	simulated_true	demo.nwk	truth.tsv	2

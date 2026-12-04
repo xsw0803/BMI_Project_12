@@ -3,7 +3,7 @@ Run the clustering methods on all prepared simulation trees.
 
 Run from the project root
     python -m src.benchmark.run_benchmark
-Results go in results/simulated_benchmark.tsv and its summary table.
+Results go in results/benchmark/ and its simulated_benchmark folder.
 
 Pseudocode
     for split in development and test:
@@ -18,22 +18,35 @@ Pseudocode
                 add one result row for the tree and method
     group rows by split, experiment, condition, k and method
     report the success rate and median gene count across all runs
-    report the mean ARI, median runtime and mean single-gene group count from successful runs
-    write the detailed results and summary tables
+    report the median runtime and mean precision, recall and ARI from successful runs
+    save CSV summaries for each difficulty and k
+    for the regular benchmark, also save one overview row per method on the test set
 '''
 
+import math
 import os
-from statistics import mean, median
 from time import perf_counter
+
+import pandas as pd
 
 from src.benchmark.methods import METHODS
 from src.benchmark.score import label_metrics
 from src.input.gene_tree import parse_newick
 
+METHOD_LABELS = {
+    "q_dp_min2": "Our method (q-DP)",
+    "q_dp_min1": "q-DP (min size 1)",
+    "pd_dp_min2": "PD-DP",
+    "longest_edges": "Longest edges",
+    "ward_sqrt": "Ward",
+    "treecluster_max": "TreeCluster",
+    "upgma": "UPGMA",
+}
 
-def run_sample(folder, sample, methods):
+
+def run_sample(tree_path, truth_path, sample, methods, partition_folder=None):
     # The prepared tree and label file use the same gene names.
-    with open(f"{folder}/true_gene_tree.nwk") as file:
+    with open(tree_path) as file:
         newick = file.read().strip()
 
     tree = parse_newick(newick)
@@ -41,7 +54,7 @@ def run_sample(folder, sample, methods):
 
     # The first two columns give the gene and its reference family.
     truth = {}
-    with open(f"{folder}/labels.tsv") as file:
+    with open(truth_path) as file:
         file.readline()  # Skip the header.
         for line in file:
             columns = line.strip().split("\t")
@@ -54,6 +67,7 @@ def run_sample(folder, sample, methods):
 
     for method_name in methods:
         predict, min_size = methods[method_name]
+        partition = None
 
         # DP returns a partition dictionary. The baselines return gene labels.
         started = perf_counter()
@@ -65,55 +79,59 @@ def run_sample(folder, sample, methods):
             if partition is not None:
                 prediction = partition["labels"]
 
-        runtime = perf_counter() - started
+        # Use milliseconds so short runs are visible at two decimal places.
+        runtime_ms = (perf_counter() - started) * 1000
 
         # Keep a result row even when the method cannot return k groups.
         row = sample.copy()
         row.update({
-            "method": method_name,
+            "method": METHOD_LABELS.get(method_name, method_name),
             "gene_count": gene_count,
             "status": "no_partition",
-            "ari": "NA",
-            "runtime_s": runtime,
-            "pair_precision": "NA",
-            "pair_recall": "NA",
-            "single_gene_cluster_count": "NA",
+            "runtime_ms": runtime_ms,
+            "pair_precision_pct": math.nan,
+            "pair_recall_pct": math.nan,
+            "ari": math.nan,
+            "single_gene_cluster_count": math.nan,
         })
 
         # Score after timing so the runtime only covers clustering.
         if prediction is not None:
-            row["status"] = "ok"
-            row.update(label_metrics(prediction, truth))
+            scores = label_metrics(prediction, truth)
+            if scores is None:
+                row["status"] = "label_mismatch"
+            else:
+                row["status"] = "ok"
+                row["pair_precision_pct"] = scores["pair_precision"] * 100
+                row["pair_recall_pct"] = scores["pair_recall"] * 100
+                row["ari"] = scores["ari"]
+                row["single_gene_cluster_count"] = scores["single_gene_cluster_count"]
+
+        # Keep the main method's partition when running the biological datasets.
+        if partition_folder is not None and method_name == "q_dp_min2" and partition is not None:
+            write_partition(tree, partition, partition_folder)
 
         rows.append(row)
 
     return rows
 
 
-def summarize_rows(rows):
+def method_metrics(successful):
+    # Average the scores across trees and use the median for runtime.
+    return {
+        "median_runtime_ms": successful["runtime_ms"].median(),
+        "mean_pair_precision_pct": successful["pair_precision_pct"].mean(),
+        "mean_pair_recall_pct": successful["pair_recall_pct"].mean(),
+        "mean_ari": successful["ari"].mean(),
+    }
+
+
+def summarize_rows(results):
     # Compare repetitions of the same method under the same conditions.
-    groups = {}
-    for row in rows:
-        key = (row["split"], row["experiment"], row["condition"], row["k"], row["method"])
-        if key not in groups:
-            groups[key] = []
-        groups[key].append(row)
-
     summaries = []
-    for split, experiment, condition, k, method in sorted(groups):
-        group = groups[(split, experiment, condition, k, method)]
-        gene_counts = []
-        scores = []
-        runtimes = []
-        single_gene_counts = []
-
-        # Record tree sizes for all runs. Use successful runs for scores and time.
-        for row in group:
-            gene_counts.append(row["gene_count"])
-            if row["status"] == "ok":
-                scores.append(row["ari"])
-                runtimes.append(row["runtime_s"])
-                single_gene_counts.append(row["single_gene_cluster_count"])
+    group_columns = ["split", "experiment", "condition", "k", "method"]
+    for (split, experiment, condition, k, method), group in results.groupby(group_columns):
+        successful = group[group["status"] == "ok"]
 
         summary = {
             "split": split,
@@ -122,41 +140,73 @@ def summarize_rows(rows):
             "k": k,
             "method": method,
             "run_count": len(group),
-            "success_rate": len(scores) / len(group),
-            "median_gene_count": median(gene_counts),
-            "mean_ari": "NA",
-            "median_runtime_s": "NA",
-            "mean_single_gene_cluster_count": "NA",
+            "success_rate": len(successful) / len(group),
+            "median_gene_count": group["gene_count"].median(),
         }
-
-        # Leave scores and time missing if every attempt failed.
-        if scores:
-            summary["mean_ari"] = mean(scores)
-            summary["median_runtime_s"] = median(runtimes)
-            summary["mean_single_gene_cluster_count"] = mean(single_gene_counts)
-
+        summary.update(method_metrics(successful))
+        summary["mean_single_gene_cluster_count"] = successful["single_gene_cluster_count"].mean()
         summaries.append(summary)
 
-    return summaries
+    return pd.DataFrame(summaries)
 
 
-def write_table(path, rows):
-    # The rows all have the same keys. Use the first row for the header order.
-    columns = list(rows[0])
+def write_csv(table, path):
+    # Keep two decimal places for measurements and show missing scores as NA.
+    table.to_csv(path, index=False, float_format="%.2f", na_rep="NA")
 
-    with open(path, "w") as file:
-        print("\t".join(columns), file=file)
 
-        for row in rows:
-            values = []
-            for column in columns:
-                values.append(str(row[column]))
+def write_partition(tree, partition, folder):
+    os.makedirs(folder, exist_ok=True)
 
-            print("\t".join(values), file=file)
+    # Write one row per gene in the order it appears in the input tree.
+    clusters = []
+    for gene in tree.gene_names:
+        clusters.append([gene, partition["labels"][gene]])
+
+    cluster_table = pd.DataFrame(clusters, columns=["gene_id", "cluster_id"])
+    write_csv(cluster_table, f"{folder}/clusters.csv")
+
+    # Each cut is the branch from a child node to its parent.
+    edges = []
+    for child in partition["cut_edges"]:
+        edges.append([child, tree.parent[child], tree.length[child]])
+
+    edge_table = pd.DataFrame(edges, columns=["child_node", "parent_node", "length"])
+    write_csv(edge_table, f"{folder}/cut_edges.csv")
+
+
+def write_difficulty_tables(summary, output_folder):
+    difficulty = summary[summary["experiment"] == "difficulty"]
+    for (k, condition), group in difficulty.groupby(["k", "condition"]):
+        folder = f"{output_folder}/k{k}"
+        os.makedirs(folder, exist_ok=True)
+        write_csv(group, f"{folder}/{condition}.csv")
+
+
+def write_overview(results, path):
+    # Use the test set for the overall comparison, with our method first.
+    test = results[results["split"] == "test"]
+    rows = []
+    for method, group in test.groupby("method", sort=False):
+        successful = group[group["status"] == "ok"]
+        row = {"method": method}
+        row.update(method_metrics(successful))
+        rows.append(row)
+
+    columns = {
+        "method": "Method",
+        "median_runtime_ms": "Runtime (ms)",
+        "mean_pair_precision_pct": "Precision (%)",
+        "mean_pair_recall_pct": "Recall (%)",
+        "mean_ari": "ARI",
+    }
+    overview = pd.DataFrame(rows, columns=list(columns))
+    overview = overview.rename(columns=columns)
+    write_csv(overview, path)
 
 
 def main(methods=METHODS, data_folder="data/simulated",
-         output_folder="results", result_name="simulated_benchmark"):
+         output_folder="results/benchmark", result_name="simulated_benchmark"):
     rows = []
 
     # Folder names in a manifest are relative to its own dataset split.
@@ -179,15 +229,25 @@ def main(methods=METHODS, data_folder="data/simulated",
                 }
 
                 folder = f"{split_folder}/{columns[-1]}"
-                rows.extend(run_sample(folder, sample, methods))
+                tree_path = f"{folder}/true_gene_tree.nwk"
+                truth_path = f"{folder}/labels.tsv"
+                rows.extend(run_sample(tree_path, truth_path, sample, methods))
 
-    # Both result files use the same output folder and name prefix.
-    os.makedirs(output_folder, exist_ok=True)
-    result_path = f"{output_folder}/{result_name}.tsv"
-    summary_path = f"{output_folder}/{result_name}_summary.tsv"
+    # Keep the detail, summary and difficulty reports together.
+    report_folder = f"{output_folder}/{result_name}"
+    os.makedirs(report_folder, exist_ok=True)
+    result_path = f"{report_folder}/{result_name}.csv"
+    summary_path = f"{report_folder}/{result_name}_summary.csv"
 
-    write_table(result_path, rows)
-    write_table(summary_path, summarize_rows(rows))
+    results = pd.DataFrame(rows)
+    summary = summarize_rows(results)
+    write_csv(results, result_path)
+    write_csv(summary, summary_path)
+    write_difficulty_tables(summary, report_folder)
+
+    if result_name == "simulated_benchmark":
+        overview_path = f"{output_folder}/benchmark_overview.csv"
+        write_overview(results, overview_path)
 
     print(f"Wrote {len(rows)} rows to {result_path}.")
     print(f"Wrote the summary to {summary_path}.")

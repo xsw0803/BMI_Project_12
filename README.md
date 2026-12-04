@@ -1,67 +1,91 @@
-# BMI3 Project 12 · Phylogenetic Tree-Based Clustering
+# Project 12: Phylogenetic Tree-Based Clustering
 
-This project clusters genes by cutting branches in a phylogenetic tree. The main method, `q_dp_min2`, uses exact dynamic programming to find the lowest-cost split into `k` connected clusters, each with at least two genes. A cluster's cost is the sum of its pairwise tree distances divided by its size.
+Given a gene tree and a target number of clusters `k`, our q-DP method finds the lowest-cost set of cuts that leaves at least two genes in each cluster.
 
-## Quick start
+## Run the project
 
-Open a terminal in the directory containing `run_cluster.py`. The pinned dependencies were recorded with Python 3.14.3 on Windows.
+1. Open a terminal in the project folder containing `run_cluster.py`, `src/` and `data/`.
+2. Install the dependencies once. The pinned versions were recorded with Python 3.14.3 on Windows.
 
-```bash
-python -m pip install -r src/requirements.txt
-python run_cluster.py
-```
+   ```bash
+   python -m pip install -r requirements.txt
+   ```
 
-The script first benchmarks six methods on the 120 prepared trees in `data/simulated/`. The development and test sets contain 60 trees each. Each `manifest.tsv` gives the target number of clusters and the directory for each sample. The benchmark reads `true_gene_tree.nwk` for clustering and `labels.tsv` for scoring.
+3. Start the program from the same folder.
 
-With no `tree.nwk` in the project root, the program finishes after writing the benchmark tables.
+   ```bash
+   python run_cluster.py
+   ```
 
-## Try the example tree
+The program benchmarks six methods on 120 simulated trees and three biological gene trees. On each biological tree it also saves the clusters and cut branches found by our q-DP method. When the Newick file prompt appears, press **Enter** to finish with those results, or enter a file path to cluster your own tree.
 
-Copy `data/examples/demo.nwk` into the project root, next to `run_cluster.py`, and name the copy `tree.nwk`.
+## Cluster your own tree
+
+Paste the absolute or project-relative path to your Newick file. Then enter the number of clusters at the next prompt. The path below represents a file supplied by the person running the program.
 
 ```text
-BMI_Project_12/
-├── run_cluster.py
-└── tree.nwk
+Newick file path (Enter to skip): /path/to/my_gene_tree.nwk
+Number of clusters (k, 1 to 3): 3
+Results written to results/biological_validation/user_tree/tree_k3.
 ```
 
-The example is a Newick tree with four genes. The numbers after the colons are branch lengths.
+The file should contain one tree ending with a semicolon, with unique unquoted leaf names without spaces and finite, nonnegative branch lengths. The range displayed for `k` depends on the number of genes. If a file cannot be read or a tree cannot be split into the requested number of groups, the program explains the problem and prompts you again.
 
-```newick
-((g01:1,g02:1):4,(g03:1,g04:1):4);
-```
+## Read the results
 
-Run `python run_cluster.py` again. After the benchmark finishes, enter `2` at the `Number of clusters (k) =` prompt. The example groups `g01` with `g02` and `g03` with `g04`.
-
-To use your own gene tree, save it as `tree.nwk` in the same location. Use unique leaf names without spaces or quotes, finite nonnegative branch lengths, and a final semicolon.
-
-## Outputs
-
-| File | Contents |
+| Output after a run | What to look for |
 | --- | --- |
-| `results/simulated_benchmark.tsv` | One row per tree and method, with run status, adjusted Rand index (ARI), runtime, pairwise precision and recall, and the number of single-gene clusters |
-| `results/simulated_benchmark_summary.tsv` | Success rates and summary statistics grouped by dataset split, experiment, condition, target `k`, and method |
-| `results/tree_k2/clusters.tsv` | Each gene and its assigned cluster for the example run |
-| `results/tree_k2/cut_edges.tsv` | The child node, parent node, and length of each cut branch for the example run |
+| `results/benchmark/benchmark_overview.csv` | Start here for a comparison on the 60 simulated test trees. The first row is **Our method (q-DP)**. |
+| `results/benchmark/simulated_benchmark/` | The simulated benchmark detail and summary CSVs, plus difficulty reports grouped by `k`. |
+| `results/benchmark/simulated_sensitivity/` | Reports from the separate minimum cluster size comparison, with the same layout as the simulated benchmark. |
+| `results/biological_validation/biological_benchmark.csv` | Runtime, precision, recall and ARI for each method on each biological dataset. |
+| `results/biological_validation/<dataset>/` | The q-DP assignments in `clusters.csv` and the cut branches in `cut_edges.csv`. |
+| `results/biological_validation/user_tree/tree_k<k>/` | The same two CSVs for a tree supplied at the prompt. |
 
-## Code layout
+Runtime is in milliseconds. Precision and recall are percentages, and ARI uses its original scale. The overview and grouped reports show median runtime and mean scores for successful runs, to two decimal places.
+
+## Run an analysis separately
+
+| Task | Command from the project folder |
+| --- | --- |
+| Run the simulated benchmark | `python -m src.benchmark.run_benchmark` |
+| Run biological clustering and the biological benchmark | `python -m src.benchmark.run_biological_validation` |
+| Compare minimum cluster sizes of one and two for q-DP | `python -m src.benchmark.run_sensitivity` |
+
+## Biological validation
+
+The three datasets evaluate whether the clustering methods recover reference paralogous groups from gene trees inferred from empirical coding sequences (CDS). The clustering input is `gene_tree.nwk` and the specified `k`. The benchmark uses `truth.tsv` to score the predicted groups.
+
+| Dataset | Species | Leaves | `k` | Reference groups |
+| --- | ---: | ---: | ---: | --- |
+| Actin | 12 | 57 | 4 | ACTA1 (17), ACTA2 (13), ACTB (14), ACTC1 (13) |
+| SERPINA | 8 | 36 | 4 | SERPINA1 (12), SERPINA3 (8), SERPINA5 (8), SERPINA6 (8) |
+| Tubulin | 6 | 12 | 2 | TUBB2A (6), TUBB2B (6) |
+
+`data/biological_validation/cases.tsv` lists the dataset ID, `k`, and the paths to the tree and reference labels relative to the case list. Each dataset folder contains `gene_tree.nwk` and `truth.tsv` for the benchmark. The `source/` subfolder holds the selected CDS, the alignment and metadata keyed by the same leaf IDs.
+
+### Sequence sources and tree inference
+
+- **Actin.** CDS records and group labels are based on NCBI gene assignments. The metadata records the species, NCBI Gene ID, and transcript accession with CDS coordinates. [NCBI Datasets](https://www.ncbi.nlm.nih.gov/datasets/)
+- **SERPINA.** CDS records are from Bat1KImmune TOGA query codon alignments, with alignment gaps removed and masked bases represented as `N`. The reference labels are the TOGA-projected human paralog groups in the metadata field `proposed_group`. [Bat1KImmune](https://genome.senckenberg.de/download/Bat1KImmune/)
+- **Tubulin.** The selected NCBI RefSeq CDS comprise one TUBB2A and one TUBB2B record per species. The metadata records both transcript and protein accessions. [NCBI RefSeq](https://www.ncbi.nlm.nih.gov/refseq/)
+
+The supplied MAFFT alignments contain 1,134 columns for actin, 1,302 for SERPINA and 1,338 for tubulin. The gene trees were inferred using IQ-TREE 3.1.4 with ModelFinder, 1,000 ultrafast bootstrap replicates, and seed `832621`. The selected models were `TIM2+F+I+G4`, `TIM3+F+I+G4` and `TN+F+I+G4`, respectively. To rerun inference, run this command from the chosen dataset directory.
+
+```bash
+iqtree3 -s source/alignment.fasta --seqtype DNA -m MFP -B 1000 -T AUTO --seed 832621 --prefix rebuilt
+```
+
+## Code and data
 
 | Path | Purpose |
 | --- | --- |
-| `run_cluster.py` | Runs the benchmark and clusters a single tree when `tree.nwk` is present |
-| `src/input/gene_tree.py` | Reads and writes Newick trees and provides tree operations such as path distances |
-| `src/tree_clustering/` | `dp.py` sets up the objective, `forward_dp.py` computes the best cost, and `backtrack.py` recovers the cuts and gene groups |
-| `src/benchmark/` | `run_benchmark.py` reads samples and writes results, `methods.py` defines the comparisons, and `score.py` evaluates the groups. `run_sensitivity.py` compares minimum cluster sizes of one and two |
-| `data/` | Example tree, prepared simulations, and real gene trees with reference labels |
-| `results/` | Benchmark and sensitivity results |
+| `run_cluster.py` | Runs both benchmarks, then prompts for an optional Newick file and `k`. |
+| `src/input/` | Reads and validates Newick trees and provides shared tree operations. |
+| `src/tree_clustering/` | Defines the q-DP objective, computes costs with forward DP and recovers the cuts by backtracking. |
+| `src/benchmark/` | Runs the methods, scores the partitions and writes the CSV reports. |
+| `src/simulation/` | Contains the code and settings used to generate simulated trees. |
+| `data/simulated/` | Contains the two prepared datasets that the benchmark reads. Each split includes a manifest, trees and reference family labels. |
+| `data/biological_validation/` | Contains the three biological gene trees, their reference groups and source records. |
 
-The benchmark evaluates q-DP, PD-DP with a branch-length objective, longest-edge cuts, Ward clustering on square-root tree distances, TreeCluster, and UPGMA.
-
-## Optional commands
-
-From the project root, you can run the benchmark and sensitivity analysis separately.
-
-```bash
-python -m src.benchmark.run_benchmark
-python -m src.benchmark.run_sensitivity
-```
+See the parameter, seed and output descriptions in the [simulation README](src/simulation/README.md).
