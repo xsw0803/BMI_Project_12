@@ -1,0 +1,7 @@
+experiment	k	condition	sequence_length	replicate	folder
+difficulty	4	medium	500	1	simulations/500nt/difficulty/k4/medium/rep_001
+difficulty	4	medium	500	2	simulations/500nt/difficulty/k4/medium/rep_002
+difficulty	4	medium	500	3	simulations/500nt/difficulty/k4/medium/rep_003
+difficulty	4	medium	1000	1	simulations/1000nt/difficulty/k4/medium/rep_001
+difficulty	4	medium	1000	2	simulations/1000nt/difficulty/k4/medium/rep_002
+difficulty	4	medium	1000	3	simulations/1000nt/difficulty/k4/medium/rep_003

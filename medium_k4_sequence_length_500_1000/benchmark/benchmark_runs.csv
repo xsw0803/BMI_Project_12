@@ -1,0 +1,37 @@
+split,experiment,k,condition,replicate,folder,sequence_length,method,gene_count,status,runtime_ms,pair_precision_pct,pair_recall_pct,ari,single_gene_cluster_count
+supplemental,difficulty,4,medium,1,simulations/500nt/difficulty/k4/medium/rep_001,500,Our method (q-DP),29,ok,3.80,100.00,100.00,1.00,0
+supplemental,difficulty,4,medium,1,simulations/500nt/difficulty/k4/medium/rep_001,500,Ward,29,ok,2.47,100.00,100.00,1.00,0
+supplemental,difficulty,4,medium,1,simulations/500nt/difficulty/k4/medium/rep_001,500,TreeCluster,29,ok,3.23,100.00,100.00,1.00,0
+supplemental,difficulty,4,medium,1,simulations/500nt/difficulty/k4/medium/rep_001,500,UPGMA,29,ok,0.97,100.00,100.00,1.00,0
+supplemental,difficulty,4,medium,2,simulations/500nt/difficulty/k4/medium/rep_002,500,Our method (q-DP),30,ok,3.20,100.00,100.00,1.00,0
+supplemental,difficulty,4,medium,2,simulations/500nt/difficulty/k4/medium/rep_002,500,Ward,30,ok,0.99,100.00,100.00,1.00,0
+supplemental,difficulty,4,medium,2,simulations/500nt/difficulty/k4/medium/rep_002,500,TreeCluster,30,ok,3.43,100.00,100.00,1.00,0
+supplemental,difficulty,4,medium,2,simulations/500nt/difficulty/k4/medium/rep_002,500,UPGMA,30,ok,0.99,100.00,100.00,1.00,0
+supplemental,difficulty,4,medium,3,simulations/500nt/difficulty/k4/medium/rep_003,500,Our method (q-DP),27,ok,3.00,100.00,100.00,1.00,0
+supplemental,difficulty,4,medium,3,simulations/500nt/difficulty/k4/medium/rep_003,500,Ward,27,ok,0.83,100.00,100.00,1.00,0
+supplemental,difficulty,4,medium,3,simulations/500nt/difficulty/k4/medium/rep_003,500,TreeCluster,27,ok,3.02,100.00,100.00,1.00,0
+supplemental,difficulty,4,medium,1,simulations/1000nt/difficulty/k4/medium/rep_001,1000,TreeCluster,33,ok,4.78,100.00,100.00,1.00,0
+supplemental,difficulty,4,medium,2,simulations/1000nt/difficulty/k4/medium/rep_002,1000,Our method (q-DP),31,ok,3.32,100.00,100.00,1.00,0
+supplemental,difficulty,4,medium,2,simulations/1000nt/difficulty/k4/medium/rep_002,1000,Ward,31,ok,1.03,100.00,100.00,1.00,0
+supplemental,difficulty,4,medium,2,simulations/1000nt/difficulty/k4/medium/rep_002,1000,TreeCluster,31,ok,3.67,100.00,100.00,1.00,0
+supplemental,difficulty,4,medium,3,simulations/1000nt/difficulty/k4/medium/rep_003,1000,Our method (q-DP),27,ok,3.41,100.00,100.00,1.00,0
+supplemental,difficulty,4,medium,3,simulations/1000nt/difficulty/k4/medium/rep_003,1000,Ward,27,ok,0.82,100.00,100.00,1.00,0
+supplemental,difficulty,4,medium,3,simulations/1000nt/difficulty/k4/medium/rep_003,1000,TreeCluster,27,ok,4.80,100.00,100.00,1.00,0
+supplemental,difficulty,4,medium,1,simulations/1000nt/difficulty/k4/medium/rep_001,1000,Our method (q-DP),33,ok,3.70,75.86,88.00,0.75,0
+supplemental,difficulty,4,medium,1,simulations/1000nt/difficulty/k4/medium/rep_001,1000,Ward,33,ok,1.13,75.86,88.00,0.75,0
+supplemental,difficulty,4,medium,2,simulations/1000nt/difficulty/k4/medium/rep_002,1000,UPGMA,31,ok,1.07,47.06,82.24,0.43,1
+supplemental,difficulty,4,medium,3,simulations/500nt/difficulty/k4/medium/rep_003,500,UPGMA,27,ok,0.95,37.93,84.62,0.31,2
+supplemental,difficulty,4,medium,3,simulations/1000nt/difficulty/k4/medium/rep_003,1000,UPGMA,27,ok,0.84,37.93,84.62,0.31,2
+supplemental,difficulty,4,medium,1,simulations/500nt/difficulty/k4/medium/rep_001,500,PD-DP,29,ok,3.42,36.63,80.43,0.28,0
+supplemental,difficulty,4,medium,2,simulations/500nt/difficulty/k4/medium/rep_002,500,PD-DP,30,ok,3.21,27.13,71.43,0.10,0
+supplemental,difficulty,4,medium,2,simulations/1000nt/difficulty/k4/medium/rep_002,1000,PD-DP,31,ok,3.19,27.20,66.36,0.09,0
+supplemental,difficulty,4,medium,1,simulations/1000nt/difficulty/k4/medium/rep_001,1000,UPGMA,33,ok,1.16,25.72,78.40,0.05,2
+supplemental,difficulty,4,medium,1,simulations/500nt/difficulty/k4/medium/rep_001,500,Longest edges,29,ok,0.44,24.10,72.83,0.03,1
+supplemental,difficulty,4,medium,1,simulations/1000nt/difficulty/k4/medium/rep_001,1000,PD-DP,33,ok,3.82,24.76,60.80,0.02,0
+supplemental,difficulty,4,medium,3,simulations/500nt/difficulty/k4/medium/rep_003,500,PD-DP,27,ok,2.67,22.54,61.54,0.01,0
+supplemental,difficulty,4,medium,3,simulations/1000nt/difficulty/k4/medium/rep_003,1000,PD-DP,27,ok,2.61,22.54,61.54,0.01,0
+supplemental,difficulty,4,medium,2,simulations/1000nt/difficulty/k4/medium/rep_002,1000,Longest edges,31,ok,0.42,23.28,82.24,0.01,3
+supplemental,difficulty,4,medium,3,simulations/500nt/difficulty/k4/medium/rep_003,500,Longest edges,27,ok,0.39,22.10,78.21,-0.00,3
+supplemental,difficulty,4,medium,3,simulations/1000nt/difficulty/k4/medium/rep_003,1000,Longest edges,27,ok,0.37,22.10,78.21,-0.00,3
+supplemental,difficulty,4,medium,2,simulations/500nt/difficulty/k4/medium/rep_002,500,Longest edges,30,ok,0.43,22.22,79.59,-0.01,3
+supplemental,difficulty,4,medium,1,simulations/1000nt/difficulty/k4/medium/rep_001,1000,Longest edges,33,ok,0.45,22.99,80.00,-0.02,3

@@ -1,0 +1,33 @@
+{
+  "species_count": 6,
+  "species_root_age": 1.0,
+  "loss_rate": 0.0,
+  "substitution_rate": 0.3,
+  "sequence_length": 1000,
+  "require_all_species_families": true,
+  "max_attempts": 300,
+  "max_events_per_attempt": 100000,
+  "stem_time": 0.2,
+  "k_values": [
+    4
+  ],
+  "replicates_per_cell": 3,
+  "seed_base": 20261208,
+  "late_duplication_rate": 0.2,
+  "min_duplicated_families_by_k": {
+    "4": 3
+  },
+  "conditions": {
+    "medium": {
+      "family_age_min": 1.18,
+      "family_age_max": 1.38,
+      "species_rate_multipliers": {
+        "S03": 2.0
+      },
+      "overlap_fraction_min": 0.02,
+      "overlap_fraction_max": 0.65,
+      "distance_margin_min": -0.06,
+      "distance_margin_max": 0.05
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "upstream_commit": "0d1ff8e560861ab5dea0efaa2c35099c7e9cb482",
+  "python": "3.13.0",
+  "numpy": "2.3.2",
+  "scipy": "1.16.1",
+  "scikit-learn": "1.9.1",
+  "pandas": "3.1.2",
+  "treecluster": "1.0.5",
+  "treeswift": "1.1.51",
+  "niemads": "1.0.16"
+}
