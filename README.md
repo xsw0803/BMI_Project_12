@@ -4,8 +4,10 @@ Given a gene tree and a target number of clusters `k`, our q-DP method finds the
 
 ## Run the project
 
+Python 3.10 is the minimum supported version. Python 3.12 is recommended.
+
 1. Open a terminal in the project folder containing `run_cluster.py`, `src/` and `data/`.
-2. Install the dependencies once. The pinned versions were recorded with Python 3.14.3 on Windows.
+2. Install the dependencies once using your chosen Python environment.
 
    ```bash
    python -m pip install -r requirements.txt
@@ -17,19 +19,19 @@ Given a gene tree and a target number of clusters `k`, our q-DP method finds the
    python run_cluster.py
    ```
 
-The program benchmarks six methods on 120 simulated trees and three biological gene trees. On each biological tree it also saves the clusters and cut branches found by our q-DP method. When the Newick file prompt appears, press **Enter** to finish with those results, or enter a file path to cluster your own tree.
+The program benchmarks six methods on 120 simulated trees and three biological gene trees. It announces each stage when it starts and prints the output paths when it finishes. On each biological tree it also saves the clusters and cut branches found by our q-DP method. When the Newick file prompt appears, press **Enter** to finish with those results, or enter a file path to cluster your own tree.
 
 ## Cluster your own tree
 
 Paste the absolute or project-relative path to your Newick file. Then enter the number of clusters at the next prompt. The path below represents a file supplied by the person running the program.
 
 ```text
-Newick file path (Enter to skip): /path/to/my_gene_tree.nwk
-Number of clusters (k, 1 to 3): 3
-Results written to results/biological_validation/user_tree/tree_k3.
+Your newick file path (Enter to skip): /path/to/my_gene_tree.nwk
+Number of clusters (k): 3
+Results written to results/user_tree/tree_k3.
 ```
 
-The file should contain one tree ending with a semicolon, with unique unquoted leaf names without spaces and finite, nonnegative branch lengths. The range displayed for `k` depends on the number of genes. If a file cannot be read or a tree cannot be split into the requested number of groups, the program explains the problem and prompts you again.
+The file should contain one tree ending with a semicolon, with unique unquoted leaf names without spaces and finite, nonnegative branch lengths. If a file cannot be read or a tree cannot be split into the requested number of groups, the program explains the problem and prompts you again.
 
 ## Read the results
 
@@ -40,7 +42,7 @@ The file should contain one tree ending with a semicolon, with unique unquoted l
 | `results/benchmark/simulated_sensitivity/` | Reports from the separate minimum cluster size comparison, with the same layout as the simulated benchmark. |
 | `results/biological_validation/biological_benchmark.csv` | Runtime, precision, recall and ARI for each method on each biological dataset. |
 | `results/biological_validation/<dataset>/` | The q-DP assignments in `clusters.csv` and the cut branches in `cut_edges.csv`. |
-| `results/biological_validation/user_tree/tree_k<k>/` | The same two CSVs for a tree supplied at the prompt. |
+| `results/user_tree/tree_k<k>/` | Gene assignments and cut branches for a tree supplied at the prompt. |
 
 Score tables are sorted from highest to lowest ARI, with missing scores at the end. Runtime is in milliseconds. Precision and recall are percentages, and ARI uses its original scale. The overview and grouped reports show median runtime and mean scores for successful runs, to two decimal places.
 

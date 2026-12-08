@@ -7,7 +7,9 @@ After the prepared datasets finish, enter a Newick path and cluster count.
 Press Enter at the file prompt to finish with the prepared results.
 
 Pseudocode
+    announce the simulated benchmark
     run the benchmark on the prepared data
+    announce biological validation
     run biological validation and save our partitions on the real trees
     repeat until a valid tree is supplied:
         read a file path
@@ -24,16 +26,13 @@ Pseudocode
 import os
 import sys
 
-from src.benchmark.run_benchmark import main as run_benchmark, write_partition
-from src.benchmark.run_biological_validation import main as run_biological_validation
 from src.input.gene_tree import read_user_tree
-from src.tree_clustering.dp import solve
 
 
 def ask_for_tree():
     # A blank path finishes the run after the prepared datasets.
     while True:
-        print("Newick file path (Enter to skip): ", end="", flush=True)
+        print("Your newick file path (Enter to skip): ", end="", flush=True)
         path = sys.stdin.readline().strip().strip("\"'")
         if not path:
             return
@@ -46,7 +45,7 @@ def ask_for_tree():
 
 def ask_for_k(max_k):
     while True:
-        print(f"Number of clusters (k, 1 to {max_k}): ", end="", flush=True)
+        print("Number of clusters (k): ", end="", flush=True)
         line = sys.stdin.readline()
 
         # The end of input is different from an entered blank line.
@@ -71,12 +70,22 @@ def ask_for_k(max_k):
 
 
 def main():
+    # Print the first progress message before loading the scientific libraries.
+    print("Running simulated benchmark...", flush=True)
+    from src.benchmark.run_benchmark import main as run_benchmark, write_partition
+
     run_benchmark()
+
+    print("Running biological validation...", flush=True)
+    from src.benchmark.run_biological_validation import main as run_biological_validation
+
     run_biological_validation()
 
     tree = ask_for_tree()
     if tree is None:
         return
+
+    from src.tree_clustering.dp import solve
 
     # Each group needs at least two genes. Some trees also limit which cuts are possible.
     max_k = len(tree.genes) // 2
@@ -91,7 +100,7 @@ def main():
 
         print(f"Cannot cut this tree into {k} groups of at least two genes. Try a smaller k.")
 
-    output_dir = f"results/biological_validation/user_tree/tree_k{k}"
+    output_dir = f"results/user_tree/tree_k{k}"
     write_partition(tree, part, output_dir)
     print(f"Results written to {output_dir}.")
 
