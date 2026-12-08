@@ -1,0 +1,13 @@
+split,experiment,condition,k,method,run_count,success_rate,median_gene_count,median_runtime_ms,mean_pair_precision_pct,mean_pair_recall_pct,mean_ari,mean_single_gene_cluster_count
+development,difficulty,medium,5,Our method (q-DP),15,1.00,39.00,4.14,100.00,100.00,1.00,0.00
+development,difficulty,medium,5,TreeCluster,15,1.00,39.00,3.02,100.00,100.00,1.00,0.00
+test,difficulty,medium,5,TreeCluster,15,1.00,39.00,2.89,100.00,100.00,1.00,0.00
+test,difficulty,medium,5,Our method (q-DP),15,1.00,39.00,3.83,96.92,98.46,0.97,0.00
+test,difficulty,medium,5,Ward,15,1.00,39.00,0.82,95.89,97.39,0.96,0.00
+development,difficulty,medium,5,UPGMA,15,1.00,39.00,0.84,94.53,98.36,0.93,0.20
+development,difficulty,medium,5,Ward,15,1.00,39.00,0.84,93.66,95.10,0.93,0.00
+test,difficulty,medium,5,UPGMA,15,1.00,39.00,0.83,75.30,92.06,0.71,0.87
+test,difficulty,medium,5,PD-DP,15,1.00,39.00,3.76,25.97,75.30,0.15,0.00
+development,difficulty,medium,5,PD-DP,15,1.00,39.00,3.96,23.53,66.83,0.09,0.00
+test,difficulty,medium,5,Longest edges,15,1.00,39.00,0.27,20.39,78.12,0.03,3.20
+development,difficulty,medium,5,Longest edges,15,1.00,39.00,0.29,18.85,79.53,0.01,3.53

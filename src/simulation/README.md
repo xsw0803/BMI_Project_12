@@ -11,7 +11,11 @@ It samples species and ancestral-family topologies, simulates gene duplication a
 
 ## Prepared benchmark data
 
-The benchmark uses 60 trees each from the prepared [development](../../data/simulated/development/) and [test](../../data/simulated/test/) sets. The archived batch settings record starting seeds of `20261201` and `20361201`, respectively. Each split has a `manifest.tsv` and `benchmark_config_used.json`, and each sample folder contains `true_gene_tree.nwk` and `labels.tsv`. The manifest records the condition, target `k`, replicate and sample folder. The tree and family labels use the same leaf IDs.
+Each split contains 240 trees. For every `k` from 2 through 6, it has 15 easy, 15 medium and 15 hard trees. It also includes five trees per size condition at `k=4`. [Development set](../../data/simulated/development/) · [Test set](../../data/simulated/test/)
+
+The split starting seeds are `20261201` and `20361201`, respectively. `benchmark_config_used.json` records the original settings. `k2_k4_config_used.json` records the settings used to add replicates 6–15 for `k=2`, `k=3` and `k=4`. `k5_k6_config_used.json` records the settings for `k=5` and `k=6`. The `manifest.tsv` lists all samples. Each sample folder contains `true_gene_tree.nwk` and `labels.tsv` with matching leaf IDs.
+
+During packaging, the original leaf IDs were sorted, shuffled using the sample's relative folder as the seed, and renamed `gene_000001`, `gene_000002`, and so on in both files. Each tree was rooted next to `gene_000001`. The added samples record sequence margin and overlap. The legacy manifest columns `sequence_within_q90`, `sequence_between_q10`, and `late_duplications_by_family` are blank for those samples.
 
 ## Generate a new batch
 
@@ -21,26 +25,28 @@ Set `output_folder` in [simulation_config.json](simulation_config.json) to a new
 python -m src.simulation.run_simulation
 ```
 
-For a smaller run, set `replicates_per_cell` to 1. Change `seed_base` for an independent batch. The current generator can accept different trees from the packaged sets even with the same starting seeds.
+The default run requests 225 difficulty trees and 45 size trees in a new raw batch, with 15 trees per combination of `k` and condition. The benchmark reads the prepared splits listed above. For a smaller run, set `replicates_per_cell` to 1. Change `seed_base` for an independent batch.
+
+To regenerate an added batch of raw trees, use the corresponding saved settings file as `simulation_config.json` and set `output_folder` to a new directory.
 
 A run produces two experiment series.
 
 | Series | Conditions | Varying factor | Fixed factors |
 | --- | --- | --- | --- |
-| `difficulty` | k = 2, 3, 4 × easy, medium, hard | Family split ages and evolutionary rates on selected species branches | Late duplication rate 0.2, loss rate 0 |
+| `difficulty` | k = 2, 3, 4, 5, 6 × easy, medium, hard | Family split ages and evolutionary rates on selected species branches | Late duplication rate 0.2, loss rate 0 |
 | `size` | k = 4 × low, middle, high | Late duplication rate | Family split ages 1.25–1.40, species rate multipliers 1, loss rate 0 |
 
 ## Configuration parameters
 
 | Parameter | Default | Effect |
 | --- | --- | --- |
-| `k_values` | 2, 3, 4 | Number of ancestral families in the difficulty series. |
-| `replicates_per_cell` | 5 | Accepted trees per k × condition. |
+| `k_values` | 2, 3, 4, 5, 6 | Number of ancestral families in the difficulty series. |
+| `replicates_per_cell` | 15 | Target number of accepted trees per k × condition in each series. |
 | `seed_base` | 20261201 | Starting value for reproducible random sampling. |
 | `species_count` | 6 | Number of tips in each sampled species tree. |
 | `species_root_age` | 1.0 | Time from the species-tree root to the present. |
 | `late_duplication_rate` | 0.2 | Gene duplication rate per lineage per unit of time in the difficulty series. It affects copy number and within-family topology. |
-| `min_duplicated_families_by_k` | 2 → 2, 3 → 2, 4 → 3 | Minimum number of families with a late duplication in each difficulty sample. |
+| `min_duplicated_families_by_k` | 2 → 2, 3 → 2, 4 → 3, 5 → 4, 6 → 4 | Minimum number of families with a late duplication in each difficulty sample. |
 | `loss_rate` | 0 | Gene loss rate per lineage per unit of time. |
 | `substitution_rate` | 0.3 | Baseline substitutions per site per unit of time. |
 | `sequence_length` | 250 | Nucleotides in each simulated sequence. |

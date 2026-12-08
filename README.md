@@ -19,7 +19,7 @@ Python 3.10 is the minimum supported version. Python 3.12 is recommended.
    python run_cluster.py
    ```
 
-The program benchmarks six methods on 120 simulated trees and three biological gene trees. It announces each stage when it starts and prints the output paths when it finishes. On each biological tree it also saves the clusters and cut branches found by our q-DP method. When the Newick file prompt appears, press **Enter** to finish with those results, or enter a file path to cluster your own tree.
+The program benchmarks six methods on 480 simulated trees and three biological gene trees. It announces each stage when it starts and prints the output paths when it finishes. On each biological tree it also saves the clusters and cut branches found by our q-DP method. When the Newick file prompt appears, press **Enter** to finish with those results, or enter a file path to cluster your own tree.
 
 ## Cluster your own tree
 
@@ -35,18 +35,20 @@ The file should contain one tree ending with a semicolon, with unique unquoted l
 
 ## Read the results
 
-| Output after a run | What to look for |
+The development and test splits each contain 15 easy, 15 medium and 15 hard trees for every `k` from 2 to 6, plus 15 trees from the size experiment at `k=4`.
+
+| Output | What to look for |
 | --- | --- |
-| `results/benchmark/benchmark_overview.csv` | Start here for a comparison on the 60 simulated test trees. The project method is labelled **Our method (q-DP)**. |
-| `results/benchmark/simulated_benchmark/` | The simulated benchmark detail and summary CSVs, plus difficulty reports grouped by `k`. |
-| `results/benchmark/simulated_sensitivity/` | Reports from the separate minimum cluster size comparison, with the same layout as the simulated benchmark. |
+| `results/benchmark/benchmark_overview.csv` | Start here for a comparison on the 240 simulated test trees. The project method is labelled **Our method (q-DP)**. |
+| `results/benchmark/simulated_benchmark/` | The simulated benchmark detail and summary CSVs, plus difficulty reports in `k2/` through `k6/`. |
+| `results/benchmark/simulated_sensitivity/` | The separate minimum cluster size comparison on the same 480 trees. Run the sensitivity command below to regenerate it. |
 | `results/biological_validation/biological_benchmark.csv` | Runtime, precision, recall and ARI for each method on each biological dataset. |
 | `results/biological_validation/<dataset>/` | The q-DP assignments in `clusters.csv` and the cut branches in `cut_edges.csv`. |
 | `results/user_tree/tree_k<k>/` | Gene assignments and cut branches for a tree supplied at the prompt. |
 
 Score tables are sorted from highest to lowest ARI, with missing scores at the end. Runtime is in milliseconds. Precision and recall are percentages, and ARI uses its original scale. The overview and grouped reports show median runtime and mean scores for successful runs, to two decimal places.
 
-The benchmark figures show mean test-set ARI across all six methods overall and by difficulty. [ARI overview](results/benchmark/ari_overview.png) · [ARI by difficulty](results/benchmark/ari_by_difficulty.png)
+The ARI overview covers all 240 test trees. The difficulty figure covers the 225 test trees from the easy, medium and hard conditions across `k=2` through `k=6`. [ARI overview](results/benchmark/ari_overview.png) · [ARI by difficulty](results/benchmark/ari_by_difficulty.png)
 
 ## Run an analysis separately
 

@@ -1,13 +1,13 @@
 split,experiment,condition,k,method,run_count,success_rate,median_gene_count,median_runtime_ms,mean_pair_precision_pct,mean_pair_recall_pct,mean_ari,mean_single_gene_cluster_count
-development,difficulty,hard,4,TreeCluster,5,1.00,29.00,2.03,98.61,98.45,0.98,0.00
-test,difficulty,hard,4,TreeCluster,5,1.00,36.00,2.94,97.69,97.29,0.97,0.00
-test,difficulty,hard,4,Our method (q-DP),5,1.00,36.00,3.05,63.86,81.48,0.60,0.00
-development,difficulty,hard,4,Our method (q-DP),5,1.00,29.00,2.34,63.42,81.42,0.60,0.00
-test,difficulty,hard,4,Ward,5,1.00,36.00,0.77,52.52,75.02,0.46,0.00
-development,difficulty,hard,4,Ward,5,1.00,29.00,0.63,45.23,70.57,0.34,0.20
-development,difficulty,hard,4,UPGMA,5,1.00,29.00,0.61,41.03,80.49,0.25,1.40
-test,difficulty,hard,4,PD-DP,5,1.00,36.00,2.95,26.55,69.76,0.06,0.00
-development,difficulty,hard,4,PD-DP,5,1.00,29.00,2.27,25.45,68.90,0.06,0.00
-test,difficulty,hard,4,UPGMA,5,1.00,36.00,0.80,25.55,79.52,0.04,2.20
-test,difficulty,hard,4,Longest edges,5,1.00,36.00,0.23,24.19,83.98,0.01,3.00
-development,difficulty,hard,4,Longest edges,5,1.00,29.00,0.21,22.81,80.28,-0.00,3.00
+test,difficulty,hard,4,TreeCluster,15,1.00,33.00,2.18,96.19,98.21,0.96,0.07
+development,difficulty,hard,4,TreeCluster,15,1.00,31.00,2.12,89.37,92.75,0.88,0.00
+test,difficulty,hard,4,Our method (q-DP),15,1.00,33.00,2.62,60.86,77.32,0.54,0.00
+development,difficulty,hard,4,Our method (q-DP),15,1.00,31.00,2.41,59.03,75.76,0.51,0.00
+test,difficulty,hard,4,Ward,15,1.00,33.00,0.59,52.44,72.54,0.43,0.00
+development,difficulty,hard,4,Ward,15,1.00,31.00,0.54,48.58,70.87,0.37,0.20
+test,difficulty,hard,4,UPGMA,15,1.00,33.00,0.59,30.44,81.41,0.11,2.07
+development,difficulty,hard,4,UPGMA,15,1.00,31.00,0.54,29.74,79.35,0.10,2.00
+test,difficulty,hard,4,PD-DP,15,1.00,33.00,2.66,27.61,70.50,0.08,0.00
+development,difficulty,hard,4,PD-DP,15,1.00,31.00,2.39,26.31,68.63,0.07,0.00
+test,difficulty,hard,4,Longest edges,15,1.00,33.00,0.23,24.33,81.82,0.01,2.80
+development,difficulty,hard,4,Longest edges,15,1.00,31.00,0.21,23.28,80.53,0.00,2.87

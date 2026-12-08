@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 '''
-Generate the difficulty and size sets used by the benchmark.
+Generate raw trees for the benchmark's difficulty and size experiments.
 
 Run from the project root
     python -m src.simulation.run_simulation
