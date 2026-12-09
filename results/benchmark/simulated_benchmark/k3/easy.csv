@@ -1,13 +1,13 @@
 split,experiment,condition,k,method,run_count,success_rate,median_gene_count,median_runtime_ms,mean_pair_precision_pct,mean_pair_recall_pct,mean_ari,mean_single_gene_cluster_count
-development,difficulty,easy,3,Our method (q-DP),15,1.00,23.00,1.41,100.00,100.00,1.00,0.00
-development,difficulty,easy,3,TreeCluster,15,1.00,23.00,1.28,100.00,100.00,1.00,0.00
-development,difficulty,easy,3,UPGMA,15,1.00,23.00,0.32,100.00,100.00,1.00,0.00
-development,difficulty,easy,3,Ward,15,1.00,23.00,0.32,100.00,100.00,1.00,0.00
-test,difficulty,easy,3,Our method (q-DP),15,1.00,22.00,1.40,100.00,100.00,1.00,0.00
-test,difficulty,easy,3,TreeCluster,15,1.00,22.00,1.24,100.00,100.00,1.00,0.00
-test,difficulty,easy,3,UPGMA,15,1.00,22.00,0.31,100.00,100.00,1.00,0.00
-test,difficulty,easy,3,Ward,15,1.00,22.00,0.31,100.00,100.00,1.00,0.00
-development,difficulty,easy,3,PD-DP,15,1.00,23.00,1.40,96.79,99.41,0.96,0.00
-test,difficulty,easy,3,PD-DP,15,1.00,22.00,1.32,95.45,98.01,0.93,0.00
-development,difficulty,easy,3,Longest edges,15,1.00,23.00,0.16,43.21,85.63,0.21,1.33
-test,difficulty,easy,3,Longest edges,15,1.00,22.00,0.15,36.37,83.74,0.11,1.60
+development,difficulty,easy,3,Our method (q-DP),15,1.00,23.00,1.55,100.00,100.00,1.00,0.00
+development,difficulty,easy,3,TreeCluster,15,1.00,23.00,1.86,100.00,100.00,1.00,0.00
+development,difficulty,easy,3,UPGMA,15,1.00,23.00,0.45,100.00,100.00,1.00,0.00
+development,difficulty,easy,3,Ward,15,1.00,23.00,0.45,100.00,100.00,1.00,0.00
+test,difficulty,easy,3,Our method (q-DP),15,1.00,22.00,1.49,100.00,100.00,1.00,0.00
+test,difficulty,easy,3,TreeCluster,15,1.00,22.00,1.75,100.00,100.00,1.00,0.00
+test,difficulty,easy,3,UPGMA,15,1.00,22.00,0.44,100.00,100.00,1.00,0.00
+test,difficulty,easy,3,Ward,15,1.00,22.00,0.45,100.00,100.00,1.00,0.00
+development,difficulty,easy,3,PD-DP,15,1.00,23.00,1.50,96.79,99.41,0.96,0.00
+test,difficulty,easy,3,PD-DP,15,1.00,22.00,1.57,95.45,98.01,0.93,0.00
+development,difficulty,easy,3,Longest edges,15,1.00,23.00,0.21,43.21,85.63,0.21,1.33
+test,difficulty,easy,3,Longest edges,15,1.00,22.00,0.21,36.37,83.74,0.11,1.60

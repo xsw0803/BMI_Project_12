@@ -1,26 +1,20 @@
 '''
-Run the simulation benchmark and biological validation, then offer single-tree clustering.
+Offer single-tree clustering, then ask whether to run the prepared benchmarks.
 
 Run from the project root
     python run_cluster.py
-After the prepared datasets finish, enter a Newick path and cluster count.
-Press Enter at the file prompt to finish with the prepared results.
+Enter a Newick path and cluster count, or press Enter to skip the custom tree.
+Enter y at the next prompt to run the simulated benchmark and biological validation.
 
 Pseudocode
-    announce the simulated benchmark
-    run the benchmark and save our partitions on the simulated trees
-    announce biological validation
-    run biological validation and save our partitions on the real trees
-    repeat until a valid tree is supplied:
-        read a file path
-        if the path is blank or input ends:
-            finish with the prepared results
-        read the tree and print a message if the file or tree is invalid
-    repeat until a valid split is found:
-        read k and check that it is a whole number in the allowed range
-        if the tree cannot be split into k groups:
-            print a message and ask for k again
-    write the gene assignments and cut edges as CSV files
+    ask for a Newick file path and skip custom clustering if it is blank
+    if a tree is supplied:
+        read k and ask again until the tree can be split into k groups
+        create a new numbered output folder for this run
+        write the gene assignments and cut edges, then print the output path
+    ask whether to run the simulated benchmark and biological validation
+    if the answer is yes:
+        announce each stage, run it and save its results
 '''
 
 import os
@@ -30,7 +24,7 @@ from src.input.gene_tree import read_user_tree
 
 
 def ask_for_tree():
-    # A blank path finishes the run after the prepared datasets.
+    # A blank path skips custom clustering.
     while True:
         print("Your newick file path (Enter to skip): ", end="", flush=True)
         path = sys.stdin.readline().strip().strip("\"'")
@@ -69,18 +63,7 @@ def ask_for_k(max_k):
         print(f"Choose k from 1 to {max_k} so each cluster can have at least two genes.")
 
 
-def main():
-    # Print the first progress message before loading the scientific libraries.
-    print("Running simulated benchmark...", flush=True)
-    from src.benchmark.run_benchmark import main as run_benchmark, write_partition
-
-    run_benchmark()
-
-    print("Running biological validation...", flush=True)
-    from src.benchmark.run_biological_validation import main as run_biological_validation
-
-    run_biological_validation()
-
+def cluster_user_tree():
     tree = ask_for_tree()
     if tree is None:
         return
@@ -100,9 +83,43 @@ def main():
 
         print(f"Cannot cut this tree into {k} groups of at least two genes. Try a smaller k.")
 
-    output_dir = f"results/user_tree/tree_k{k}"
+    from src.benchmark.run_benchmark import write_partition
+
+    user_results = "results/user_tree"
+    os.makedirs(user_results, exist_ok=True)
+
+    # Create the folder before writing so two runs cannot claim the same number.
+    run_number = 1
+    while True:
+        output_dir = f"{user_results}/tree_k{k}_run_{run_number:03d}"
+        try:
+            os.mkdir(output_dir)
+            break
+        except FileExistsError:
+            run_number += 1
+
     write_partition(tree, part, output_dir)
     print(f"Results written to {output_dir}.")
+
+
+def main():
+    cluster_user_tree()
+
+    # The prepared datasets run only after the user opts in.
+    print("Run the simulated benchmark and biological validation? (y/N): ", end="", flush=True)
+    answer = sys.stdin.readline().strip().lower()
+    if answer not in ("y", "yes"):
+        return
+
+    print("Running simulated benchmark...", flush=True)
+    from src.benchmark.run_benchmark import main as run_benchmark
+
+    run_benchmark()
+
+    print("Running biological validation...", flush=True)
+    from src.benchmark.run_biological_validation import main as run_biological_validation
+
+    run_biological_validation()
 
 
 if __name__ == "__main__":

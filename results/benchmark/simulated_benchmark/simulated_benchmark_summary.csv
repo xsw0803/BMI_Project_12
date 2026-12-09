@@ -1,217 +1,217 @@
 split,experiment,condition,k,method,run_count,success_rate,median_gene_count,median_runtime_ms,mean_pair_precision_pct,mean_pair_recall_pct,mean_ari,mean_single_gene_cluster_count
-development,difficulty,easy,2,Longest edges,15,1.00,16.00,0.11,100.00,100.00,1.00,0.00
-development,difficulty,easy,2,Our method (q-DP),15,1.00,16.00,0.76,100.00,100.00,1.00,0.00
-development,difficulty,easy,2,PD-DP,15,1.00,16.00,0.74,100.00,100.00,1.00,0.00
-development,difficulty,easy,2,TreeCluster,15,1.00,16.00,0.79,100.00,100.00,1.00,0.00
-development,difficulty,easy,2,UPGMA,15,1.00,16.00,0.21,100.00,100.00,1.00,0.00
-development,difficulty,easy,2,Ward,15,1.00,16.00,0.20,100.00,100.00,1.00,0.00
-development,difficulty,easy,3,Our method (q-DP),15,1.00,23.00,1.41,100.00,100.00,1.00,0.00
-development,difficulty,easy,3,TreeCluster,15,1.00,23.00,1.28,100.00,100.00,1.00,0.00
-development,difficulty,easy,3,UPGMA,15,1.00,23.00,0.32,100.00,100.00,1.00,0.00
-development,difficulty,easy,3,Ward,15,1.00,23.00,0.32,100.00,100.00,1.00,0.00
-development,difficulty,easy,4,Our method (q-DP),15,1.00,32.00,2.52,100.00,100.00,1.00,0.00
-development,difficulty,easy,4,TreeCluster,15,1.00,32.00,1.84,100.00,100.00,1.00,0.00
-development,difficulty,easy,4,UPGMA,15,1.00,32.00,0.55,100.00,100.00,1.00,0.00
-development,difficulty,easy,4,Ward,15,1.00,32.00,0.55,100.00,100.00,1.00,0.00
-development,difficulty,easy,5,Our method (q-DP),15,1.00,40.00,4.05,100.00,100.00,1.00,0.00
-development,difficulty,easy,5,TreeCluster,15,1.00,40.00,2.83,100.00,100.00,1.00,0.00
-development,difficulty,easy,5,UPGMA,15,1.00,40.00,0.84,100.00,100.00,1.00,0.00
-development,difficulty,easy,5,Ward,15,1.00,40.00,0.86,100.00,100.00,1.00,0.00
-development,difficulty,easy,6,Our method (q-DP),15,1.00,48.00,6.13,100.00,100.00,1.00,0.00
-development,difficulty,easy,6,TreeCluster,15,1.00,48.00,3.75,100.00,100.00,1.00,0.00
-development,difficulty,easy,6,UPGMA,15,1.00,48.00,1.26,100.00,100.00,1.00,0.00
-development,difficulty,easy,6,Ward,15,1.00,48.00,1.25,100.00,100.00,1.00,0.00
-development,difficulty,medium,2,Our method (q-DP),15,1.00,16.00,0.76,100.00,100.00,1.00,0.00
-development,difficulty,medium,2,Ward,15,1.00,16.00,0.19,100.00,100.00,1.00,0.00
-development,difficulty,medium,3,Our method (q-DP),15,1.00,23.00,1.48,100.00,100.00,1.00,0.00
-development,difficulty,medium,4,Our method (q-DP),15,1.00,30.00,2.27,100.00,100.00,1.00,0.00
-development,difficulty,medium,5,Our method (q-DP),15,1.00,39.00,4.14,100.00,100.00,1.00,0.00
-development,difficulty,medium,5,TreeCluster,15,1.00,39.00,3.02,100.00,100.00,1.00,0.00
-development,size,high,4,Our method (q-DP),5,1.00,46.00,4.70,100.00,100.00,1.00,0.00
-development,size,high,4,TreeCluster,5,1.00,46.00,3.42,100.00,100.00,1.00,0.00
-development,size,high,4,UPGMA,5,1.00,46.00,1.11,100.00,100.00,1.00,0.00
-development,size,low,4,Our method (q-DP),5,1.00,28.00,2.24,100.00,100.00,1.00,0.00
-development,size,low,4,TreeCluster,5,1.00,28.00,1.70,100.00,100.00,1.00,0.00
-development,size,low,4,UPGMA,5,1.00,28.00,0.48,100.00,100.00,1.00,0.00
-development,size,middle,4,Our method (q-DP),5,1.00,33.00,2.65,100.00,100.00,1.00,0.00
-development,size,middle,4,TreeCluster,5,1.00,33.00,2.16,100.00,100.00,1.00,0.00
-development,size,middle,4,UPGMA,5,1.00,33.00,0.58,100.00,100.00,1.00,0.00
-test,difficulty,easy,2,Longest edges,15,1.00,17.00,0.11,100.00,100.00,1.00,0.00
-test,difficulty,easy,2,Our method (q-DP),15,1.00,17.00,0.76,100.00,100.00,1.00,0.00
-test,difficulty,easy,2,PD-DP,15,1.00,17.00,0.72,100.00,100.00,1.00,0.00
-test,difficulty,easy,2,TreeCluster,15,1.00,17.00,0.77,100.00,100.00,1.00,0.00
-test,difficulty,easy,2,UPGMA,15,1.00,17.00,0.19,100.00,100.00,1.00,0.00
-test,difficulty,easy,2,Ward,15,1.00,17.00,0.20,100.00,100.00,1.00,0.00
-test,difficulty,easy,3,Our method (q-DP),15,1.00,22.00,1.40,100.00,100.00,1.00,0.00
-test,difficulty,easy,3,TreeCluster,15,1.00,22.00,1.24,100.00,100.00,1.00,0.00
-test,difficulty,easy,3,UPGMA,15,1.00,22.00,0.31,100.00,100.00,1.00,0.00
-test,difficulty,easy,3,Ward,15,1.00,22.00,0.31,100.00,100.00,1.00,0.00
-test,difficulty,easy,4,Our method (q-DP),15,1.00,33.00,2.64,100.00,100.00,1.00,0.00
-test,difficulty,easy,4,TreeCluster,15,1.00,33.00,2.09,100.00,100.00,1.00,0.00
-test,difficulty,easy,4,UPGMA,15,1.00,33.00,0.58,100.00,100.00,1.00,0.00
-test,difficulty,easy,4,Ward,15,1.00,33.00,0.58,100.00,100.00,1.00,0.00
-test,difficulty,easy,5,Our method (q-DP),15,1.00,39.00,3.85,100.00,100.00,1.00,0.00
-test,difficulty,easy,5,TreeCluster,15,1.00,39.00,2.77,100.00,100.00,1.00,0.00
-test,difficulty,easy,5,UPGMA,15,1.00,39.00,0.81,100.00,100.00,1.00,0.00
-test,difficulty,easy,5,Ward,15,1.00,39.00,0.80,100.00,100.00,1.00,0.00
-test,difficulty,easy,6,Our method (q-DP),15,1.00,47.00,5.92,100.00,100.00,1.00,0.00
-test,difficulty,easy,6,TreeCluster,15,1.00,47.00,3.79,100.00,100.00,1.00,0.00
-test,difficulty,easy,6,UPGMA,15,1.00,47.00,1.17,100.00,100.00,1.00,0.00
-test,difficulty,easy,6,Ward,15,1.00,47.00,1.16,100.00,100.00,1.00,0.00
-test,difficulty,medium,2,Our method (q-DP),15,1.00,16.00,0.73,100.00,100.00,1.00,0.00
-test,difficulty,medium,2,TreeCluster,15,1.00,16.00,0.81,100.00,100.00,1.00,0.00
-test,difficulty,medium,2,Ward,15,1.00,16.00,0.20,100.00,100.00,1.00,0.00
-test,difficulty,medium,3,Our method (q-DP),15,1.00,21.00,1.30,100.00,100.00,1.00,0.00
-test,difficulty,medium,3,TreeCluster,15,1.00,21.00,1.27,100.00,100.00,1.00,0.00
-test,difficulty,medium,4,TreeCluster,15,1.00,33.00,2.18,100.00,100.00,1.00,0.00
-test,difficulty,medium,5,TreeCluster,15,1.00,39.00,2.89,100.00,100.00,1.00,0.00
-test,difficulty,medium,6,Our method (q-DP),15,1.00,48.00,6.10,100.00,100.00,1.00,0.00
-test,difficulty,medium,6,TreeCluster,15,1.00,48.00,3.78,100.00,100.00,1.00,0.00
-test,size,high,4,TreeCluster,5,1.00,57.00,4.59,100.00,100.00,1.00,0.00
-test,size,high,4,UPGMA,5,1.00,57.00,1.70,100.00,100.00,1.00,0.00
-test,size,low,4,Our method (q-DP),5,1.00,26.00,1.88,100.00,100.00,1.00,0.00
-test,size,low,4,TreeCluster,5,1.00,26.00,1.47,100.00,100.00,1.00,0.00
-test,size,low,4,UPGMA,5,1.00,26.00,0.39,100.00,100.00,1.00,0.00
-test,size,low,4,Ward,5,1.00,26.00,0.42,100.00,100.00,1.00,0.00
-test,size,middle,4,Our method (q-DP),5,1.00,29.00,2.38,100.00,100.00,1.00,0.00
-test,size,middle,4,TreeCluster,5,1.00,29.00,2.10,100.00,100.00,1.00,0.00
-test,size,middle,4,UPGMA,5,1.00,29.00,0.52,100.00,100.00,1.00,0.00
-test,size,middle,4,Ward,5,1.00,29.00,0.47,100.00,100.00,1.00,0.00
-development,difficulty,medium,6,TreeCluster,15,1.00,47.00,3.93,99.72,99.58,1.00,0.00
-development,difficulty,medium,4,TreeCluster,15,1.00,30.00,1.90,99.66,99.66,1.00,0.00
-development,difficulty,hard,5,TreeCluster,15,1.00,39.00,2.95,99.50,99.69,1.00,0.00
-development,difficulty,medium,4,Ward,15,1.00,30.00,0.52,99.66,99.40,0.99,0.00
-development,difficulty,hard,6,TreeCluster,15,1.00,48.00,4.04,99.12,98.83,0.99,0.00
-test,difficulty,medium,4,Our method (q-DP),15,1.00,33.00,2.86,99.14,98.58,0.98,0.00
-development,difficulty,medium,6,Our method (q-DP),15,1.00,47.00,6.06,98.81,98.50,0.98,0.00
-development,difficulty,medium,3,TreeCluster,15,1.00,23.00,1.43,98.93,98.68,0.98,0.00
-development,difficulty,medium,3,Ward,15,1.00,23.00,0.34,98.94,98.61,0.98,0.00
-test,difficulty,hard,5,TreeCluster,15,1.00,39.00,2.93,98.14,98.06,0.98,0.00
-test,difficulty,medium,5,Our method (q-DP),15,1.00,39.00,3.83,96.92,98.46,0.97,0.00
-test,difficulty,medium,4,Ward,15,1.00,33.00,0.59,97.97,97.44,0.97,0.00
-test,difficulty,medium,6,Ward,15,1.00,48.00,1.21,96.62,98.01,0.97,0.00
-development,difficulty,easy,3,PD-DP,15,1.00,23.00,1.40,96.79,99.41,0.96,0.00
-test,difficulty,hard,4,TreeCluster,15,1.00,33.00,2.18,96.19,98.21,0.96,0.07
-development,size,low,4,Ward,5,1.00,28.00,0.50,95.93,98.00,0.96,0.00
-test,difficulty,medium,5,Ward,15,1.00,39.00,0.82,95.89,97.39,0.96,0.00
-development,size,middle,4,Ward,5,1.00,33.00,0.60,96.82,96.24,0.95,0.00
-test,difficulty,medium,3,Ward,15,1.00,21.00,0.30,96.26,97.17,0.95,0.00
-development,difficulty,medium,2,TreeCluster,15,1.00,16.00,0.87,97.13,97.66,0.95,0.00
-test,difficulty,hard,3,TreeCluster,15,1.00,22.00,1.32,95.32,97.62,0.94,0.00
-development,difficulty,hard,3,TreeCluster,15,1.00,23.00,1.38,95.08,97.28,0.94,0.00
-test,difficulty,hard,6,TreeCluster,15,1.00,47.00,3.89,93.07,97.14,0.94,0.07
-development,difficulty,medium,6,Ward,15,1.00,47.00,1.27,94.86,94.95,0.94,0.00
-test,difficulty,medium,2,UPGMA,15,1.00,16.00,0.20,96.52,98.41,0.94,0.00
-development,difficulty,medium,2,UPGMA,15,1.00,16.00,0.21,96.57,99.30,0.94,0.07
-test,difficulty,medium,3,UPGMA,15,1.00,21.00,0.31,95.44,97.92,0.94,0.07
-test,difficulty,easy,3,PD-DP,15,1.00,22.00,1.32,95.45,98.01,0.93,0.00
-development,difficulty,medium,5,UPGMA,15,1.00,39.00,0.84,94.53,98.36,0.93,0.20
-development,difficulty,medium,5,Ward,15,1.00,39.00,0.84,93.66,95.10,0.93,0.00
-test,size,high,4,Our method (q-DP),5,1.00,57.00,6.75,94.70,93.66,0.92,0.00
-test,size,high,4,Ward,5,1.00,57.00,1.66,94.70,93.66,0.92,0.00
-development,size,high,4,Ward,5,1.00,46.00,1.12,92.66,92.41,0.90,0.00
-development,difficulty,hard,4,TreeCluster,15,1.00,31.00,2.12,89.37,92.75,0.88,0.00
-development,difficulty,hard,2,TreeCluster,15,1.00,17.00,0.86,93.43,94.78,0.88,0.00
-test,difficulty,easy,4,PD-DP,15,1.00,33.00,2.57,89.24,96.68,0.88,0.00
-development,difficulty,medium,3,UPGMA,15,1.00,23.00,0.34,87.73,97.27,0.83,0.33
-development,difficulty,easy,6,PD-DP,15,1.00,48.00,5.87,82.74,95.90,0.83,0.00
-development,difficulty,easy,5,PD-DP,15,1.00,40.00,3.83,84.01,95.20,0.83,0.00
-development,difficulty,medium,4,UPGMA,15,1.00,30.00,0.52,85.93,97.04,0.82,0.53
-test,difficulty,medium,4,UPGMA,15,1.00,33.00,0.60,85.72,96.83,0.82,0.47
-test,difficulty,hard,2,TreeCluster,15,1.00,17.00,0.89,91.04,91.06,0.82,0.00
-development,difficulty,easy,4,PD-DP,15,1.00,32.00,2.40,84.19,94.59,0.81,0.00
-test,difficulty,easy,6,PD-DP,15,1.00,47.00,5.86,77.07,92.49,0.76,0.00
-development,difficulty,medium,6,UPGMA,15,1.00,47.00,1.21,73.53,92.78,0.71,1.07
-test,difficulty,medium,6,UPGMA,15,1.00,48.00,1.24,74.06,93.71,0.71,1.13
-test,difficulty,medium,5,UPGMA,15,1.00,39.00,0.83,75.30,92.06,0.71,0.87
-development,difficulty,hard,2,Our method (q-DP),15,1.00,17.00,0.79,82.99,90.05,0.68,0.00
-test,difficulty,easy,5,PD-DP,15,1.00,39.00,3.77,69.53,90.99,0.67,0.00
-test,difficulty,hard,2,Our method (q-DP),15,1.00,17.00,0.74,79.90,87.26,0.64,0.00
-test,difficulty,hard,3,Our method (q-DP),15,1.00,22.00,1.40,69.09,79.27,0.58,0.00
-test,difficulty,hard,5,Our method (q-DP),15,1.00,39.00,3.76,60.75,74.75,0.57,0.00
-test,difficulty,hard,6,Our method (q-DP),15,1.00,47.00,5.64,56.29,75.97,0.55,0.00
-development,difficulty,hard,3,Our method (q-DP),15,1.00,23.00,1.44,67.88,77.06,0.55,0.00
-development,difficulty,hard,6,Our method (q-DP),15,1.00,48.00,5.96,55.64,73.59,0.55,0.00
-test,difficulty,hard,4,Our method (q-DP),15,1.00,33.00,2.62,60.86,77.32,0.54,0.00
-test,difficulty,medium,2,PD-DP,15,1.00,16.00,0.69,74.70,89.30,0.53,0.00
-development,difficulty,hard,4,Our method (q-DP),15,1.00,31.00,2.41,59.03,75.76,0.51,0.00
-test,size,low,4,PD-DP,5,1.00,26.00,1.86,59.38,78.95,0.51,0.00
-test,difficulty,hard,2,Ward,15,1.00,17.00,0.20,73.35,82.63,0.51,0.00
-development,difficulty,hard,2,Ward,15,1.00,17.00,0.20,73.10,83.64,0.49,0.07
-development,difficulty,hard,5,Our method (q-DP),15,1.00,39.00,3.96,50.73,71.70,0.47,0.00
-development,difficulty,medium,2,PD-DP,15,1.00,16.00,0.74,70.60,88.42,0.45,0.00
-development,difficulty,hard,6,Ward,15,1.00,48.00,1.19,47.56,71.19,0.45,0.13
-test,difficulty,hard,6,Ward,15,1.00,47.00,1.21,46.23,73.10,0.44,0.47
-test,difficulty,hard,4,Ward,15,1.00,33.00,0.59,52.44,72.54,0.43,0.00
-development,difficulty,hard,3,Ward,15,1.00,23.00,0.32,56.37,76.61,0.41,0.27
-test,difficulty,hard,3,Ward,15,1.00,22.00,0.31,54.85,74.65,0.40,0.13
-development,difficulty,hard,4,Ward,15,1.00,31.00,0.54,48.58,70.87,0.37,0.20
-test,difficulty,hard,5,Ward,15,1.00,39.00,0.83,44.44,65.37,0.37,0.27
-development,difficulty,hard,5,Ward,15,1.00,39.00,0.86,39.65,67.23,0.32,0.13
-test,size,high,4,PD-DP,5,1.00,57.00,6.47,47.70,81.72,0.30,0.00
-test,difficulty,medium,3,PD-DP,15,1.00,21.00,1.25,46.92,76.22,0.29,0.00
-test,difficulty,hard,5,UPGMA,15,1.00,39.00,0.80,39.68,76.50,0.29,1.33
-development,size,low,4,PD-DP,5,1.00,28.00,2.18,38.26,74.26,0.26,0.00
-development,size,middle,4,PD-DP,5,1.00,33.00,2.54,38.07,79.88,0.24,0.00
-development,difficulty,medium,3,PD-DP,15,1.00,23.00,1.45,43.86,78.41,0.23,0.00
-development,difficulty,easy,3,Longest edges,15,1.00,23.00,0.16,43.21,85.63,0.21,1.33
-test,difficulty,medium,4,PD-DP,15,1.00,33.00,2.74,36.10,74.60,0.21,0.00
-test,size,middle,4,PD-DP,5,1.00,29.00,2.31,33.25,75.67,0.18,0.00
-development,size,high,4,PD-DP,5,1.00,46.00,4.54,34.09,80.00,0.18,0.00
-development,difficulty,hard,2,PD-DP,15,1.00,17.00,0.75,54.86,82.93,0.17,0.00
-test,difficulty,medium,6,PD-DP,15,1.00,48.00,5.93,24.84,73.50,0.17,0.00
-development,difficulty,medium,4,PD-DP,15,1.00,30.00,2.20,30.80,74.70,0.16,0.00
-test,difficulty,hard,2,UPGMA,15,1.00,17.00,0.19,54.45,84.22,0.15,0.47
-test,difficulty,medium,5,PD-DP,15,1.00,39.00,3.76,25.97,75.30,0.15,0.00
-development,difficulty,hard,2,UPGMA,15,1.00,17.00,0.21,54.10,86.99,0.14,0.47
-test,difficulty,easy,5,Longest edges,15,1.00,39.00,0.27,27.26,79.62,0.14,2.53
-test,difficulty,hard,3,PD-DP,15,1.00,22.00,1.36,38.29,71.98,0.13,0.00
-test,difficulty,hard,2,PD-DP,15,1.00,17.00,0.72,53.16,79.55,0.13,0.00
-development,difficulty,easy,4,Longest edges,15,1.00,32.00,0.22,30.01,80.69,0.12,1.93
-development,difficulty,medium,6,PD-DP,15,1.00,47.00,5.80,22.11,67.86,0.12,0.00
-development,difficulty,hard,6,UPGMA,15,1.00,48.00,1.22,24.54,80.32,0.11,3.73
-test,difficulty,hard,4,UPGMA,15,1.00,33.00,0.59,30.44,81.41,0.11,2.07
-test,difficulty,easy,3,Longest edges,15,1.00,22.00,0.15,36.37,83.74,0.11,1.60
-development,difficulty,hard,5,PD-DP,15,1.00,39.00,3.88,24.34,65.36,0.10,0.00
-development,difficulty,hard,4,UPGMA,15,1.00,31.00,0.54,29.74,79.35,0.10,2.00
-test,difficulty,easy,4,Longest edges,15,1.00,33.00,0.22,27.96,81.04,0.09,2.13
-development,difficulty,medium,5,PD-DP,15,1.00,39.00,3.96,23.53,66.83,0.09,0.00
-test,difficulty,easy,6,Longest edges,15,1.00,47.00,0.33,21.30,79.53,0.08,3.87
-development,difficulty,hard,6,PD-DP,15,1.00,48.00,5.85,20.23,67.00,0.08,0.00
-test,difficulty,hard,4,PD-DP,15,1.00,33.00,2.66,27.61,70.50,0.08,0.00
-test,difficulty,hard,5,PD-DP,15,1.00,39.00,3.78,22.45,67.71,0.08,0.00
-development,difficulty,hard,3,PD-DP,15,1.00,23.00,1.38,34.77,71.67,0.07,0.00
-test,difficulty,hard,6,PD-DP,15,1.00,47.00,5.64,19.27,68.34,0.07,0.00
-test,size,high,4,Longest edges,5,1.00,57.00,0.40,33.66,88.38,0.07,2.20
-development,difficulty,hard,4,PD-DP,15,1.00,31.00,2.39,26.31,68.63,0.07,0.00
-test,difficulty,medium,2,Longest edges,15,1.00,16.00,0.11,51.15,87.47,0.06,0.87
-development,difficulty,easy,6,Longest edges,15,1.00,48.00,0.35,18.39,79.23,0.04,4.00
-test,difficulty,hard,3,UPGMA,15,1.00,22.00,0.31,33.01,80.88,0.04,1.60
-development,difficulty,hard,5,UPGMA,15,1.00,39.00,0.82,20.63,77.58,0.04,2.80
-test,difficulty,medium,5,Longest edges,15,1.00,39.00,0.27,20.39,78.12,0.03,3.20
-development,difficulty,hard,3,UPGMA,15,1.00,23.00,0.32,32.94,81.02,0.03,1.40
-development,difficulty,medium,3,Longest edges,15,1.00,23.00,0.17,32.91,83.55,0.03,1.80
-test,size,middle,4,Longest edges,5,1.00,29.00,0.20,25.94,78.20,0.03,2.40
-test,difficulty,hard,2,Longest edges,15,1.00,17.00,0.11,49.19,89.50,0.03,1.00
-test,size,low,4,Longest edges,5,1.00,26.00,0.17,23.85,73.54,0.03,2.40
-test,difficulty,medium,4,Longest edges,15,1.00,33.00,0.23,25.19,78.99,0.02,2.20
-development,size,middle,4,Longest edges,5,1.00,33.00,0.23,24.99,81.08,0.02,2.40
-test,difficulty,hard,6,UPGMA,15,1.00,47.00,1.24,16.58,78.02,0.02,3.73
-development,difficulty,medium,6,Longest edges,15,1.00,47.00,0.35,16.78,77.60,0.01,4.20
-development,difficulty,medium,2,Longest edges,15,1.00,16.00,0.11,48.50,88.04,0.01,0.93
-development,size,low,4,Longest edges,5,1.00,28.00,0.21,23.72,75.04,0.01,2.00
-test,difficulty,hard,5,Longest edges,15,1.00,39.00,0.27,19.29,78.60,0.01,3.47
-test,difficulty,hard,4,Longest edges,15,1.00,33.00,0.23,24.33,81.82,0.01,2.80
-development,difficulty,easy,5,Longest edges,15,1.00,40.00,0.28,19.00,79.84,0.01,3.60
-test,difficulty,hard,3,Longest edges,15,1.00,22.00,0.15,31.43,83.52,0.01,2.00
-development,size,high,4,Longest edges,5,1.00,46.00,0.32,25.72,82.83,0.01,2.00
-test,difficulty,medium,3,Longest edges,15,1.00,21.00,0.15,31.22,82.16,0.01,1.93
-development,difficulty,medium,5,Longest edges,15,1.00,39.00,0.29,18.85,79.53,0.01,3.53
-development,difficulty,hard,6,Longest edges,15,1.00,48.00,0.33,16.28,78.73,0.00,4.53
-development,difficulty,hard,4,Longest edges,15,1.00,31.00,0.21,23.28,80.53,0.00,2.87
-development,difficulty,medium,4,Longest edges,15,1.00,30.00,0.20,23.33,81.21,0.00,3.00
-development,difficulty,hard,5,Longest edges,15,1.00,39.00,0.28,18.68,80.92,0.00,4.00
-test,difficulty,medium,6,Longest edges,15,1.00,48.00,0.33,15.88,77.80,0.00,4.53
-test,difficulty,hard,6,Longest edges,15,1.00,47.00,0.32,15.77,79.25,-0.00,4.93
-development,difficulty,hard,3,Longest edges,15,1.00,23.00,0.16,31.51,83.44,-0.00,2.00
-development,difficulty,hard,2,Longest edges,15,1.00,17.00,0.11,48.06,88.18,-0.01,1.00
+development,difficulty,easy,2,Longest edges,15,1.00,16.00,0.16,100.00,100.00,1.00,0.00
+development,difficulty,easy,2,Our method (q-DP),15,1.00,16.00,0.82,100.00,100.00,1.00,0.00
+development,difficulty,easy,2,PD-DP,15,1.00,16.00,0.78,100.00,100.00,1.00,0.00
+development,difficulty,easy,2,TreeCluster,15,1.00,16.00,1.11,100.00,100.00,1.00,0.00
+development,difficulty,easy,2,UPGMA,15,1.00,16.00,0.26,100.00,100.00,1.00,0.00
+development,difficulty,easy,2,Ward,15,1.00,16.00,0.27,100.00,100.00,1.00,0.00
+development,difficulty,easy,3,Our method (q-DP),15,1.00,23.00,1.55,100.00,100.00,1.00,0.00
+development,difficulty,easy,3,TreeCluster,15,1.00,23.00,1.86,100.00,100.00,1.00,0.00
+development,difficulty,easy,3,UPGMA,15,1.00,23.00,0.45,100.00,100.00,1.00,0.00
+development,difficulty,easy,3,Ward,15,1.00,23.00,0.45,100.00,100.00,1.00,0.00
+development,difficulty,easy,4,Our method (q-DP),15,1.00,32.00,2.66,100.00,100.00,1.00,0.00
+development,difficulty,easy,4,TreeCluster,15,1.00,32.00,2.88,100.00,100.00,1.00,0.00
+development,difficulty,easy,4,UPGMA,15,1.00,32.00,0.77,100.00,100.00,1.00,0.00
+development,difficulty,easy,4,Ward,15,1.00,32.00,0.77,100.00,100.00,1.00,0.00
+development,difficulty,easy,5,Our method (q-DP),15,1.00,40.00,4.06,100.00,100.00,1.00,0.00
+development,difficulty,easy,5,TreeCluster,15,1.00,40.00,3.96,100.00,100.00,1.00,0.00
+development,difficulty,easy,5,UPGMA,15,1.00,40.00,1.16,100.00,100.00,1.00,0.00
+development,difficulty,easy,5,Ward,15,1.00,40.00,1.19,100.00,100.00,1.00,0.00
+development,difficulty,easy,6,Our method (q-DP),15,1.00,48.00,6.33,100.00,100.00,1.00,0.00
+development,difficulty,easy,6,TreeCluster,15,1.00,48.00,5.20,100.00,100.00,1.00,0.00
+development,difficulty,easy,6,UPGMA,15,1.00,48.00,1.64,100.00,100.00,1.00,0.00
+development,difficulty,easy,6,Ward,15,1.00,48.00,1.67,100.00,100.00,1.00,0.00
+development,difficulty,medium,2,Our method (q-DP),15,1.00,16.00,0.82,100.00,100.00,1.00,0.00
+development,difficulty,medium,2,Ward,15,1.00,16.00,0.25,100.00,100.00,1.00,0.00
+development,difficulty,medium,3,Our method (q-DP),15,1.00,23.00,1.56,100.00,100.00,1.00,0.00
+development,difficulty,medium,4,Our method (q-DP),15,1.00,30.00,2.43,100.00,100.00,1.00,0.00
+development,difficulty,medium,5,Our method (q-DP),15,1.00,39.00,4.31,100.00,100.00,1.00,0.00
+development,difficulty,medium,5,TreeCluster,15,1.00,39.00,4.40,100.00,100.00,1.00,0.00
+development,size,high,4,Our method (q-DP),5,1.00,46.00,4.83,100.00,100.00,1.00,0.00
+development,size,high,4,TreeCluster,5,1.00,46.00,4.77,100.00,100.00,1.00,0.00
+development,size,high,4,UPGMA,5,1.00,46.00,1.59,100.00,100.00,1.00,0.00
+development,size,low,4,Our method (q-DP),5,1.00,28.00,2.26,100.00,100.00,1.00,0.00
+development,size,low,4,TreeCluster,5,1.00,28.00,2.29,100.00,100.00,1.00,0.00
+development,size,low,4,UPGMA,5,1.00,28.00,0.60,100.00,100.00,1.00,0.00
+development,size,middle,4,Our method (q-DP),5,1.00,33.00,2.66,100.00,100.00,1.00,0.00
+development,size,middle,4,TreeCluster,5,1.00,33.00,2.77,100.00,100.00,1.00,0.00
+development,size,middle,4,UPGMA,5,1.00,33.00,0.82,100.00,100.00,1.00,0.00
+test,difficulty,easy,2,Longest edges,15,1.00,17.00,0.15,100.00,100.00,1.00,0.00
+test,difficulty,easy,2,Our method (q-DP),15,1.00,17.00,0.82,100.00,100.00,1.00,0.00
+test,difficulty,easy,2,PD-DP,15,1.00,17.00,0.79,100.00,100.00,1.00,0.00
+test,difficulty,easy,2,TreeCluster,15,1.00,17.00,1.05,100.00,100.00,1.00,0.00
+test,difficulty,easy,2,UPGMA,15,1.00,17.00,0.26,100.00,100.00,1.00,0.00
+test,difficulty,easy,2,Ward,15,1.00,17.00,0.27,100.00,100.00,1.00,0.00
+test,difficulty,easy,3,Our method (q-DP),15,1.00,22.00,1.49,100.00,100.00,1.00,0.00
+test,difficulty,easy,3,TreeCluster,15,1.00,22.00,1.75,100.00,100.00,1.00,0.00
+test,difficulty,easy,3,UPGMA,15,1.00,22.00,0.44,100.00,100.00,1.00,0.00
+test,difficulty,easy,3,Ward,15,1.00,22.00,0.45,100.00,100.00,1.00,0.00
+test,difficulty,easy,4,Our method (q-DP),15,1.00,33.00,2.83,100.00,100.00,1.00,0.00
+test,difficulty,easy,4,TreeCluster,15,1.00,33.00,2.82,100.00,100.00,1.00,0.00
+test,difficulty,easy,4,UPGMA,15,1.00,33.00,0.82,100.00,100.00,1.00,0.00
+test,difficulty,easy,4,Ward,15,1.00,33.00,0.82,100.00,100.00,1.00,0.00
+test,difficulty,easy,5,Our method (q-DP),15,1.00,39.00,4.00,100.00,100.00,1.00,0.00
+test,difficulty,easy,5,TreeCluster,15,1.00,39.00,3.78,100.00,100.00,1.00,0.00
+test,difficulty,easy,5,UPGMA,15,1.00,39.00,1.08,100.00,100.00,1.00,0.00
+test,difficulty,easy,5,Ward,15,1.00,39.00,1.12,100.00,100.00,1.00,0.00
+test,difficulty,easy,6,Our method (q-DP),15,1.00,47.00,6.22,100.00,100.00,1.00,0.00
+test,difficulty,easy,6,TreeCluster,15,1.00,47.00,5.18,100.00,100.00,1.00,0.00
+test,difficulty,easy,6,UPGMA,15,1.00,47.00,1.58,100.00,100.00,1.00,0.00
+test,difficulty,easy,6,Ward,15,1.00,47.00,1.59,100.00,100.00,1.00,0.00
+test,difficulty,medium,2,Our method (q-DP),15,1.00,16.00,0.79,100.00,100.00,1.00,0.00
+test,difficulty,medium,2,TreeCluster,15,1.00,16.00,1.26,100.00,100.00,1.00,0.00
+test,difficulty,medium,2,Ward,15,1.00,16.00,0.25,100.00,100.00,1.00,0.00
+test,difficulty,medium,3,Our method (q-DP),15,1.00,21.00,1.53,100.00,100.00,1.00,0.00
+test,difficulty,medium,3,TreeCluster,15,1.00,21.00,1.82,100.00,100.00,1.00,0.00
+test,difficulty,medium,4,TreeCluster,15,1.00,33.00,3.26,100.00,100.00,1.00,0.00
+test,difficulty,medium,5,TreeCluster,15,1.00,39.00,3.85,100.00,100.00,1.00,0.00
+test,difficulty,medium,6,Our method (q-DP),15,1.00,48.00,6.40,100.00,100.00,1.00,0.00
+test,difficulty,medium,6,TreeCluster,15,1.00,48.00,5.19,100.00,100.00,1.00,0.00
+test,size,high,4,TreeCluster,5,1.00,57.00,6.19,100.00,100.00,1.00,0.00
+test,size,high,4,UPGMA,5,1.00,57.00,2.25,100.00,100.00,1.00,0.00
+test,size,low,4,Our method (q-DP),5,1.00,26.00,1.97,100.00,100.00,1.00,0.00
+test,size,low,4,TreeCluster,5,1.00,26.00,2.02,100.00,100.00,1.00,0.00
+test,size,low,4,UPGMA,5,1.00,26.00,0.52,100.00,100.00,1.00,0.00
+test,size,low,4,Ward,5,1.00,26.00,0.53,100.00,100.00,1.00,0.00
+test,size,middle,4,Our method (q-DP),5,1.00,29.00,2.54,100.00,100.00,1.00,0.00
+test,size,middle,4,TreeCluster,5,1.00,29.00,2.56,100.00,100.00,1.00,0.00
+test,size,middle,4,UPGMA,5,1.00,29.00,0.65,100.00,100.00,1.00,0.00
+test,size,middle,4,Ward,5,1.00,29.00,0.66,100.00,100.00,1.00,0.00
+development,difficulty,medium,6,TreeCluster,15,1.00,47.00,6.75,99.72,99.58,1.00,0.00
+development,difficulty,medium,4,TreeCluster,15,1.00,30.00,2.72,99.66,99.66,1.00,0.00
+development,difficulty,hard,5,TreeCluster,15,1.00,39.00,4.19,99.50,99.69,1.00,0.00
+development,difficulty,medium,4,Ward,15,1.00,30.00,0.70,99.66,99.40,0.99,0.00
+development,difficulty,hard,6,TreeCluster,15,1.00,48.00,5.89,99.12,98.83,0.99,0.00
+test,difficulty,medium,4,Our method (q-DP),15,1.00,33.00,2.94,99.14,98.58,0.98,0.00
+development,difficulty,medium,6,Our method (q-DP),15,1.00,47.00,6.80,98.81,98.50,0.98,0.00
+development,difficulty,medium,3,TreeCluster,15,1.00,23.00,1.93,98.93,98.68,0.98,0.00
+development,difficulty,medium,3,Ward,15,1.00,23.00,0.48,98.94,98.61,0.98,0.00
+test,difficulty,hard,5,TreeCluster,15,1.00,39.00,3.89,98.14,98.06,0.98,0.00
+test,difficulty,medium,5,Our method (q-DP),15,1.00,39.00,3.93,96.92,98.46,0.97,0.00
+test,difficulty,medium,4,Ward,15,1.00,33.00,0.82,97.97,97.44,0.97,0.00
+test,difficulty,medium,6,Ward,15,1.00,48.00,1.68,96.62,98.01,0.97,0.00
+development,difficulty,easy,3,PD-DP,15,1.00,23.00,1.50,96.79,99.41,0.96,0.00
+test,difficulty,hard,4,TreeCluster,15,1.00,33.00,3.19,96.19,98.21,0.96,0.07
+development,size,low,4,Ward,5,1.00,28.00,0.62,95.93,98.00,0.96,0.00
+test,difficulty,medium,5,Ward,15,1.00,39.00,1.14,95.89,97.39,0.96,0.00
+development,size,middle,4,Ward,5,1.00,33.00,0.81,96.82,96.24,0.95,0.00
+test,difficulty,medium,3,Ward,15,1.00,21.00,0.43,96.26,97.17,0.95,0.00
+development,difficulty,medium,2,TreeCluster,15,1.00,16.00,1.23,97.13,97.66,0.95,0.00
+test,difficulty,hard,3,TreeCluster,15,1.00,22.00,1.89,95.32,97.62,0.94,0.00
+development,difficulty,hard,3,TreeCluster,15,1.00,23.00,1.92,95.08,97.28,0.94,0.00
+test,difficulty,hard,6,TreeCluster,15,1.00,47.00,5.31,93.07,97.14,0.94,0.07
+development,difficulty,medium,6,Ward,15,1.00,47.00,1.85,94.86,94.95,0.94,0.00
+test,difficulty,medium,2,UPGMA,15,1.00,16.00,0.26,96.52,98.41,0.94,0.00
+development,difficulty,medium,2,UPGMA,15,1.00,16.00,0.25,96.57,99.30,0.94,0.07
+test,difficulty,medium,3,UPGMA,15,1.00,21.00,0.43,95.44,97.92,0.94,0.07
+test,difficulty,easy,3,PD-DP,15,1.00,22.00,1.57,95.45,98.01,0.93,0.00
+development,difficulty,medium,5,UPGMA,15,1.00,39.00,1.19,94.53,98.36,0.93,0.20
+development,difficulty,medium,5,Ward,15,1.00,39.00,1.16,93.66,95.10,0.93,0.00
+test,size,high,4,Our method (q-DP),5,1.00,57.00,7.01,94.70,93.66,0.92,0.00
+test,size,high,4,Ward,5,1.00,57.00,2.33,94.70,93.66,0.92,0.00
+development,size,high,4,Ward,5,1.00,46.00,1.58,92.66,92.41,0.90,0.00
+development,difficulty,hard,4,TreeCluster,15,1.00,31.00,2.85,89.37,92.75,0.88,0.00
+development,difficulty,hard,2,TreeCluster,15,1.00,17.00,1.21,93.43,94.78,0.88,0.00
+test,difficulty,easy,4,PD-DP,15,1.00,33.00,2.81,89.24,96.68,0.88,0.00
+development,difficulty,medium,3,UPGMA,15,1.00,23.00,0.46,87.73,97.27,0.83,0.33
+development,difficulty,easy,6,PD-DP,15,1.00,48.00,6.02,82.74,95.90,0.83,0.00
+development,difficulty,easy,5,PD-DP,15,1.00,40.00,4.08,84.01,95.20,0.83,0.00
+development,difficulty,medium,4,UPGMA,15,1.00,30.00,0.71,85.93,97.04,0.82,0.53
+test,difficulty,medium,4,UPGMA,15,1.00,33.00,0.82,85.72,96.83,0.82,0.47
+test,difficulty,hard,2,TreeCluster,15,1.00,17.00,1.28,91.04,91.06,0.82,0.00
+development,difficulty,easy,4,PD-DP,15,1.00,32.00,2.65,84.19,94.59,0.81,0.00
+test,difficulty,easy,6,PD-DP,15,1.00,47.00,5.98,77.07,92.49,0.76,0.00
+development,difficulty,medium,6,UPGMA,15,1.00,47.00,1.96,73.53,92.78,0.71,1.07
+test,difficulty,medium,6,UPGMA,15,1.00,48.00,1.68,74.06,93.71,0.71,1.13
+test,difficulty,medium,5,UPGMA,15,1.00,39.00,1.09,75.30,92.06,0.71,0.87
+development,difficulty,hard,2,Our method (q-DP),15,1.00,17.00,0.89,82.99,90.05,0.68,0.00
+test,difficulty,easy,5,PD-DP,15,1.00,39.00,3.99,69.53,90.99,0.67,0.00
+test,difficulty,hard,2,Our method (q-DP),15,1.00,17.00,0.84,79.90,87.26,0.64,0.00
+test,difficulty,hard,3,Our method (q-DP),15,1.00,22.00,1.52,69.09,79.27,0.58,0.00
+test,difficulty,hard,5,Our method (q-DP),15,1.00,39.00,3.88,60.75,74.75,0.57,0.00
+test,difficulty,hard,6,Our method (q-DP),15,1.00,47.00,5.87,56.29,75.97,0.55,0.00
+development,difficulty,hard,3,Our method (q-DP),15,1.00,23.00,1.53,67.88,77.06,0.55,0.00
+development,difficulty,hard,6,Our method (q-DP),15,1.00,48.00,8.48,55.64,73.59,0.55,0.00
+test,difficulty,hard,4,Our method (q-DP),15,1.00,33.00,2.83,60.86,77.32,0.54,0.00
+test,difficulty,medium,2,PD-DP,15,1.00,16.00,0.78,74.70,89.30,0.53,0.00
+development,difficulty,hard,4,Our method (q-DP),15,1.00,31.00,2.55,59.03,75.76,0.51,0.00
+test,size,low,4,PD-DP,5,1.00,26.00,1.91,59.38,78.95,0.51,0.00
+test,difficulty,hard,2,Ward,15,1.00,17.00,0.27,73.35,82.63,0.51,0.00
+development,difficulty,hard,2,Ward,15,1.00,17.00,0.29,73.10,83.64,0.49,0.07
+development,difficulty,hard,5,Our method (q-DP),15,1.00,39.00,4.32,50.73,71.70,0.47,0.00
+development,difficulty,medium,2,PD-DP,15,1.00,16.00,0.80,70.60,88.42,0.45,0.00
+development,difficulty,hard,6,Ward,15,1.00,48.00,1.83,47.56,71.19,0.45,0.13
+test,difficulty,hard,6,Ward,15,1.00,47.00,1.58,46.23,73.10,0.44,0.47
+test,difficulty,hard,4,Ward,15,1.00,33.00,0.86,52.44,72.54,0.43,0.00
+development,difficulty,hard,3,Ward,15,1.00,23.00,0.45,56.37,76.61,0.41,0.27
+test,difficulty,hard,3,Ward,15,1.00,22.00,0.46,54.85,74.65,0.40,0.13
+development,difficulty,hard,4,Ward,15,1.00,31.00,0.73,48.58,70.87,0.37,0.20
+test,difficulty,hard,5,Ward,15,1.00,39.00,1.07,44.44,65.37,0.37,0.27
+development,difficulty,hard,5,Ward,15,1.00,39.00,1.19,39.65,67.23,0.32,0.13
+test,size,high,4,PD-DP,5,1.00,57.00,6.88,47.70,81.72,0.30,0.00
+test,difficulty,medium,3,PD-DP,15,1.00,21.00,1.47,46.92,76.22,0.29,0.00
+test,difficulty,hard,5,UPGMA,15,1.00,39.00,1.09,39.68,76.50,0.29,1.33
+development,size,low,4,PD-DP,5,1.00,28.00,2.22,38.26,74.26,0.26,0.00
+development,size,middle,4,PD-DP,5,1.00,33.00,2.60,38.07,79.88,0.24,0.00
+development,difficulty,medium,3,PD-DP,15,1.00,23.00,1.54,43.86,78.41,0.23,0.00
+development,difficulty,easy,3,Longest edges,15,1.00,23.00,0.21,43.21,85.63,0.21,1.33
+test,difficulty,medium,4,PD-DP,15,1.00,33.00,2.91,36.10,74.60,0.21,0.00
+test,size,middle,4,PD-DP,5,1.00,29.00,2.45,33.25,75.67,0.18,0.00
+development,size,high,4,PD-DP,5,1.00,46.00,4.98,34.09,80.00,0.18,0.00
+development,difficulty,hard,2,PD-DP,15,1.00,17.00,0.87,54.86,82.93,0.17,0.00
+test,difficulty,medium,6,PD-DP,15,1.00,48.00,6.09,24.84,73.50,0.17,0.00
+development,difficulty,medium,4,PD-DP,15,1.00,30.00,2.34,30.80,74.70,0.16,0.00
+test,difficulty,hard,2,UPGMA,15,1.00,17.00,0.34,54.45,84.22,0.15,0.47
+test,difficulty,medium,5,PD-DP,15,1.00,39.00,3.90,25.97,75.30,0.15,0.00
+development,difficulty,hard,2,UPGMA,15,1.00,17.00,0.29,54.10,86.99,0.14,0.47
+test,difficulty,easy,5,Longest edges,15,1.00,39.00,0.34,27.26,79.62,0.14,2.53
+test,difficulty,hard,3,PD-DP,15,1.00,22.00,1.49,38.29,71.98,0.13,0.00
+test,difficulty,hard,2,PD-DP,15,1.00,17.00,0.82,53.16,79.55,0.13,0.00
+development,difficulty,easy,4,Longest edges,15,1.00,32.00,0.29,30.01,80.69,0.12,1.93
+development,difficulty,medium,6,PD-DP,15,1.00,47.00,6.73,22.11,67.86,0.12,0.00
+development,difficulty,hard,6,UPGMA,15,1.00,48.00,1.91,24.54,80.32,0.11,3.73
+test,difficulty,hard,4,UPGMA,15,1.00,33.00,0.89,30.44,81.41,0.11,2.07
+test,difficulty,easy,3,Longest edges,15,1.00,22.00,0.21,36.37,83.74,0.11,1.60
+development,difficulty,hard,5,PD-DP,15,1.00,39.00,4.09,24.34,65.36,0.10,0.00
+development,difficulty,hard,4,UPGMA,15,1.00,31.00,0.73,29.74,79.35,0.10,2.00
+test,difficulty,easy,4,Longest edges,15,1.00,33.00,0.29,27.96,81.04,0.09,2.13
+development,difficulty,medium,5,PD-DP,15,1.00,39.00,4.21,23.53,66.83,0.09,0.00
+test,difficulty,easy,6,Longest edges,15,1.00,47.00,0.41,21.30,79.53,0.08,3.87
+development,difficulty,hard,6,PD-DP,15,1.00,48.00,7.61,20.23,67.00,0.08,0.00
+test,difficulty,hard,4,PD-DP,15,1.00,33.00,2.89,27.61,70.50,0.08,0.00
+test,difficulty,hard,5,PD-DP,15,1.00,39.00,3.82,22.45,67.71,0.08,0.00
+development,difficulty,hard,3,PD-DP,15,1.00,23.00,1.49,34.77,71.67,0.07,0.00
+test,difficulty,hard,6,PD-DP,15,1.00,47.00,5.79,19.27,68.34,0.07,0.00
+test,size,high,4,Longest edges,5,1.00,57.00,0.54,33.66,88.38,0.07,2.20
+development,difficulty,hard,4,PD-DP,15,1.00,31.00,2.54,26.31,68.63,0.07,0.00
+test,difficulty,medium,2,Longest edges,15,1.00,16.00,0.15,51.15,87.47,0.06,0.87
+development,difficulty,easy,6,Longest edges,15,1.00,48.00,0.42,18.39,79.23,0.04,4.00
+test,difficulty,hard,3,UPGMA,15,1.00,22.00,0.46,33.01,80.88,0.04,1.60
+development,difficulty,hard,5,UPGMA,15,1.00,39.00,1.20,20.63,77.58,0.04,2.80
+test,difficulty,medium,5,Longest edges,15,1.00,39.00,0.33,20.39,78.12,0.03,3.20
+development,difficulty,hard,3,UPGMA,15,1.00,23.00,0.43,32.94,81.02,0.03,1.40
+development,difficulty,medium,3,Longest edges,15,1.00,23.00,0.21,32.91,83.55,0.03,1.80
+test,size,middle,4,Longest edges,5,1.00,29.00,0.26,25.94,78.20,0.03,2.40
+test,difficulty,hard,2,Longest edges,15,1.00,17.00,0.15,49.19,89.50,0.03,1.00
+test,size,low,4,Longest edges,5,1.00,26.00,0.22,23.85,73.54,0.03,2.40
+test,difficulty,medium,4,Longest edges,15,1.00,33.00,0.29,25.19,78.99,0.02,2.20
+development,size,middle,4,Longest edges,5,1.00,33.00,0.29,24.99,81.08,0.02,2.40
+test,difficulty,hard,6,UPGMA,15,1.00,47.00,1.72,16.58,78.02,0.02,3.73
+development,difficulty,medium,6,Longest edges,15,1.00,47.00,0.45,16.78,77.60,0.01,4.20
+development,difficulty,medium,2,Longest edges,15,1.00,16.00,0.15,48.50,88.04,0.01,0.93
+development,size,low,4,Longest edges,5,1.00,28.00,0.25,23.72,75.04,0.01,2.00
+test,difficulty,hard,5,Longest edges,15,1.00,39.00,0.32,19.29,78.60,0.01,3.47
+test,difficulty,hard,4,Longest edges,15,1.00,33.00,0.31,24.33,81.82,0.01,2.80
+development,difficulty,easy,5,Longest edges,15,1.00,40.00,0.36,19.00,79.84,0.01,3.60
+test,difficulty,hard,3,Longest edges,15,1.00,22.00,0.21,31.43,83.52,0.01,2.00
+development,size,high,4,Longest edges,5,1.00,46.00,0.43,25.72,82.83,0.01,2.00
+test,difficulty,medium,3,Longest edges,15,1.00,21.00,0.21,31.22,82.16,0.01,1.93
+development,difficulty,medium,5,Longest edges,15,1.00,39.00,0.37,18.85,79.53,0.01,3.53
+development,difficulty,hard,6,Longest edges,15,1.00,48.00,0.48,16.28,78.73,0.00,4.53
+development,difficulty,hard,4,Longest edges,15,1.00,31.00,0.27,23.28,80.53,0.00,2.87
+development,difficulty,medium,4,Longest edges,15,1.00,30.00,0.27,23.33,81.21,0.00,3.00
+development,difficulty,hard,5,Longest edges,15,1.00,39.00,0.36,18.68,80.92,0.00,4.00
+test,difficulty,medium,6,Longest edges,15,1.00,48.00,0.42,15.88,77.80,0.00,4.53
+test,difficulty,hard,6,Longest edges,15,1.00,47.00,0.40,15.77,79.25,-0.00,4.93
+development,difficulty,hard,3,Longest edges,15,1.00,23.00,0.21,31.51,83.44,-0.00,2.00
+development,difficulty,hard,2,Longest edges,15,1.00,17.00,0.16,48.06,88.18,-0.01,1.00

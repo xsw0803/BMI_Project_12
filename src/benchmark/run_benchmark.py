@@ -181,7 +181,8 @@ def write_partition(tree, partition, folder):
         edges.append([child, tree.parent[child], tree.length[child]])
 
     edge_table = pd.DataFrame(edges, columns=["child_node", "parent_node", "length"])
-    write_csv(edge_table, f"{folder}/cut_edges.csv")
+    # Keep branch lengths at full precision, including very short branches.
+    edge_table.to_csv(f"{folder}/cut_edges.csv", index=False)
 
 
 def write_difficulty_tables(summary, output_folder):
