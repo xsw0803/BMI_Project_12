@@ -3,7 +3,7 @@ Run the clustering methods on all prepared simulation trees.
 
 Run from the project root
     python -m src.benchmark.run_benchmark
-Results go in results/benchmark/ and its simulated_benchmark folder.
+Score tables go in results/benchmark/. q-DP partitions go in results/simulated_result/.
 
 Pseudocode
     for split in development and test:
@@ -15,6 +15,8 @@ Pseudocode
                     compare predicted groups with reference families
                 else:
                     record no_partition and leave the scores missing
+                if this is the regular benchmark and q-DP found a partition:
+                    write clusters.csv and cut_edges.csv for this tree
                 add one result row for the tree and method
     group rows by split, experiment, condition, k and method
     report the success rate and median gene count across all runs
@@ -108,7 +110,7 @@ def run_sample(tree_path, truth_path, sample, methods, partition_folder=None):
                 row["ari"] = scores["ari"]
                 row["single_gene_cluster_count"] = scores["single_gene_cluster_count"]
 
-        # Keep the main method's partition when running the biological datasets.
+        # Save the q-DP partition when the caller supplies an output folder.
         if partition_folder is not None and method_name == "q_dp_min2" and partition is not None:
             write_partition(tree, partition, partition_folder)
 
@@ -158,7 +160,7 @@ def write_csv(table, path):
             table = table.sort_values(column, ascending=False, kind="stable", na_position="last")
             break
 
-    # Keep two decimal places for measurements and show missing scores as NA.
+    # Rewrite the same CSV each run. Keep two decimal places and show missing scores as NA.
     table.to_csv(path, index=False, float_format="%.2f", na_rep="NA")
 
 
@@ -216,6 +218,12 @@ def main(methods=METHODS, data_folder="data/simulated",
          output_folder="results/benchmark", result_name="simulated_benchmark"):
     rows = []
 
+    # Save partitions beside the benchmark folder during a regular run.
+    partition_root = None
+    if result_name == "simulated_benchmark":
+        results_folder = os.path.dirname(os.path.normpath(output_folder))
+        partition_root = os.path.join(results_folder, "simulated_result")
+
     # Folder names in a manifest are relative to its own dataset split.
     for split in ("development", "test"):
         split_folder = f"{data_folder}/{split}"
@@ -227,18 +235,29 @@ def main(methods=METHODS, data_folder="data/simulated",
             for line in file:
                 # The first four columns describe the sample. The last gives its folder.
                 columns = line.strip().split("\t")
+                experiment = columns[0]
+                k = int(columns[1])
+                condition = columns[2]
+                replicate = int(columns[3])
                 sample = {
                     "split": split,
-                    "experiment": columns[0],
-                    "condition": columns[2],
-                    "k": int(columns[1]),
-                    "replicate": int(columns[3]),
+                    "experiment": experiment,
+                    "condition": condition,
+                    "k": k,
+                    "replicate": replicate,
                 }
 
                 folder = f"{split_folder}/{columns[-1]}"
                 tree_path = f"{folder}/true_gene_tree.nwk"
                 truth_path = f"{folder}/labels.tsv"
-                rows.extend(run_sample(tree_path, truth_path, sample, methods))
+
+                # Include the split so matching replicate numbers have separate files.
+                partition_folder = None
+                if partition_root is not None:
+                    sample_folder = f"k{k}/{experiment}/{condition}/{split}/rep_{replicate:03d}"
+                    partition_folder = f"{partition_root}/{sample_folder}"
+
+                rows.extend(run_sample(tree_path, truth_path, sample, methods, partition_folder))
 
     # Keep the detail, summary and difficulty reports together.
     report_folder = f"{output_folder}/{result_name}"
@@ -252,9 +271,10 @@ def main(methods=METHODS, data_folder="data/simulated",
     write_csv(summary, summary_path)
     write_difficulty_tables(summary, report_folder)
 
-    if result_name == "simulated_benchmark":
+    if partition_root is not None:
         overview_path = f"{output_folder}/benchmark_overview.csv"
         write_overview(results, overview_path)
+        print(f"Wrote q-DP partitions to {partition_root}.")
 
     print(f"Wrote {len(rows)} rows to {result_path}.")
     print(f"Wrote the summary to {summary_path}.")

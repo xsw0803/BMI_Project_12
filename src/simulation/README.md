@@ -17,6 +17,8 @@ The split starting seeds are `20261201` and `20361201`, respectively. `benchmark
 
 During packaging, the original leaf IDs were sorted, shuffled using the sample's relative folder as the seed, and renamed `gene_000001`, `gene_000002`, and so on in both files. Each tree was rooted next to `gene_000001`. The added samples record sequence margin and overlap. The legacy manifest columns `sequence_within_q90`, `sequence_between_q10`, and `late_duplications_by_family` are blank for those samples.
 
+Run `python -m src.benchmark.run_benchmark` from the project root to save the q-DP assignments and cut branches for all 480 prepared trees. In [results/simulated_result](../../results/simulated_result/), each sample folder follows `k<k>/<experiment>/<condition>/<split>/rep_<number>/` and contains `clusters.csv` and `cut_edges.csv`.
+
 ## Generate a new batch
 
 Set `output_folder` in [simulation_config.json](simulation_config.json) to a new directory. Run the generator from the repository root.

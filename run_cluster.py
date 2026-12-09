@@ -8,7 +8,7 @@ Press Enter at the file prompt to finish with the prepared results.
 
 Pseudocode
     announce the simulated benchmark
-    run the benchmark on the prepared data
+    run the benchmark and save our partitions on the simulated trees
     announce biological validation
     run biological validation and save our partitions on the real trees
     repeat until a valid tree is supplied:

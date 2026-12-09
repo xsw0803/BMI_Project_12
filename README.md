@@ -19,7 +19,7 @@ Python 3.10 is the minimum supported version. Python 3.12 is recommended.
    python run_cluster.py
    ```
 
-The program benchmarks six methods on 480 simulated trees and three biological gene trees. It announces each stage when it starts and prints the output paths when it finishes. On each biological tree it also saves the clusters and cut branches found by our q-DP method. When the Newick file prompt appears, press **Enter** to finish with those results, or enter a file path to cluster your own tree.
+The program benchmarks six methods on 480 simulated trees and three biological gene trees. It announces each stage when it starts and prints the output paths when it finishes. For each prepared tree it also saves the clusters and cut branches found by our q-DP method. When the Newick file prompt appears, press **Enter** to finish with those results, or enter a file path to cluster your own tree.
 
 ## Cluster your own tree
 
@@ -41,12 +41,15 @@ The development and test splits each contain 15 easy, 15 medium and 15 hard tree
 | --- | --- |
 | `results/benchmark/benchmark_overview.csv` | Start here for a comparison on the 240 simulated test trees. The project method is labelled **Our method (q-DP)**. |
 | `results/benchmark/simulated_benchmark/` | The simulated benchmark detail and summary CSVs, plus difficulty reports in `k2/` through `k6/`. |
+| `results/simulated_result/` | The q-DP `clusters.csv` and `cut_edges.csv` for every simulated tree, organised by `k`, experiment, condition, split and replicate. |
 | `results/benchmark/simulated_sensitivity/` | The separate minimum cluster size comparison on the same 480 trees. Run the sensitivity command below to regenerate it. |
 | `results/biological_validation/biological_benchmark.csv` | Runtime, precision, recall and ARI for each method on each biological dataset. |
 | `results/biological_validation/<dataset>/` | The q-DP assignments in `clusters.csv` and the cut branches in `cut_edges.csv`. |
 | `results/user_tree/tree_k<k>/` | Gene assignments and cut branches for a tree supplied at the prompt. |
 
 Score tables are sorted from highest to lowest ARI, with missing scores at the end. Runtime is in milliseconds. Precision and recall are percentages, and ARI uses its original scale. The overview and grouped reports show median runtime and mean scores for successful runs, to two decimal places.
+
+For example, `results/simulated_result/k6/difficulty/hard/test/rep_015/` contains the two CSV files for test replicate 15 in the hard `k=6` condition. Running the program again replaces the generated CSV files at the same paths.
 
 The ARI overview covers all 240 test trees. The difficulty figure covers the 225 test trees from the easy, medium and hard conditions across `k=2` through `k=6`. [ARI overview](results/benchmark/ari_overview.png) · [ARI by difficulty](results/benchmark/ari_by_difficulty.png)
 
